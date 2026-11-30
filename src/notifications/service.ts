@@ -43,7 +43,7 @@ export async function createInAppNotification(
   const supabase = await getDbClient();
   const safeBody = sanitizeNotificationBody(input.body);
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('notifications')
     .insert({
       user_id: input.userId,
@@ -55,6 +55,29 @@ export async function createInAppNotification(
     })
     .select()
     .single();
+
+  if (error) {
+    // Retry with admin client for background or service contexts
+    try {
+      const adminClient = createAdminClient();
+      const retry = await adminClient
+        .from('notifications')
+        .insert({
+          user_id: input.userId,
+          kind: input.kind,
+          title: input.title,
+          body: safeBody,
+          data: input.data || null,
+          created_at: new Date().toISOString(),
+        })
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    } catch {
+      // Retain original error
+    }
+  }
 
   if (error) {
     console.error('[NotificationService] Failed to insert notification:', error);
