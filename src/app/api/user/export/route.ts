@@ -39,13 +39,29 @@ export async function GET() {
       )
     }
 
-    // 3. Fetch user's data (RLS enforced with authenticated user's client)
-    const [profileRes, convsRes, msgsRes, reportsRes, valuesRes] = await Promise.all([
+    // 3. Fetch user's data (RLS enforced with authenticated user's client) across Level 1, 2, and 3
+    const [
+      profileRes,
+      convsRes,
+      msgsRes,
+      reportsRes,
+      valuesRes,
+      medsRes,
+      readingsRes,
+      checkInsRes,
+      notifsRes,
+      notifSettingsRes,
+    ] = await Promise.all([
       supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       supabase.from('conversations').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('messages').select('*').eq('user_id', user.id).order('created_at', { ascending: true }),
       supabase.from('reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('report_values').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('user_medicines').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('health_readings').select('*').eq('user_id', user.id).order('measured_at', { ascending: false }),
+      supabase.from('check_ins').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('notification_settings').select('*').eq('user_id', user.id).maybeSingle(),
     ])
 
     const profileData = profileRes.data
@@ -53,6 +69,11 @@ export async function GET() {
     const messages = msgsRes.data || []
     const reports = reportsRes.data || []
     const reportValues = valuesRes.data || []
+    const userMedicines = medsRes.data || []
+    const healthReadings = readingsRes.data || []
+    const checkIns = checkInsRes.data || []
+    const notifications = notifsRes.data || []
+    const notificationSettings = notifSettingsRes.data || null
 
     // 4. Record compliance audit entry (strictly action and entity, NO clinical content)
     await supabase.from('audit_log').insert({
@@ -90,6 +111,11 @@ export async function GET() {
       messages,
       reports,
       report_values: reportValues,
+      medicines: userMedicines,
+      health_readings: healthReadings,
+      check_ins: checkIns,
+      notifications,
+      notification_settings: notificationSettings,
     }
 
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)

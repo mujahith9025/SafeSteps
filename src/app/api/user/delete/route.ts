@@ -59,8 +59,19 @@ export async function POST(req: NextRequest) {
     const admin = createAdminClient()
 
     // 4. Idempotently purge all user rows across application tables using admin service role
-    // Delete in dependency order (leaf children to root parents)
+    // Delete in dependency order (leaf children to root parents) across Level 1, 2, and 3 schemas
     await Promise.allSettled([
+      // Level 3 Health & Medication Records
+      admin.from('reminder_events').delete().eq('user_id', userId),
+      admin.from('user_medicines').delete().eq('user_id', userId),
+      admin.from('health_readings').delete().eq('user_id', userId),
+      admin.from('check_ins').delete().eq('user_id', userId),
+      admin.from('notifications').delete().eq('user_id', userId),
+      admin.from('notification_settings').delete().eq('user_id', userId),
+      admin.from('push_subscriptions').delete().eq('user_id', userId),
+      admin.from('review_cases').delete().eq('user_id', userId),
+      admin.from('agent_runs').delete().eq('user_id', userId),
+      // Level 1 & 2 Consultation, Reports & Profile Records
       admin.from('report_values').delete().eq('user_id', userId),
       admin.from('reports').delete().eq('user_id', userId),
       admin.from('messages').delete().eq('user_id', userId),

@@ -45,8 +45,8 @@ export interface AnonymisedTranscript {
 export interface ReviewCase {
   id: string;
   case_code: string;
-  conversation_id: string | null;
-  user_id: string;
+  conversation_id?: string | null;
+  user_id?: string;
   reasons: ReviewReason[];
   priority: ReviewPriority;
   status: ReviewStatus;

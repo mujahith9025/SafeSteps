@@ -277,8 +277,14 @@ export async function getReviewCasesAction(filter?: GetCasesFilter) {
   const totalPages = Math.ceil(total / pageSize);
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
+  // SEC-05 Privacy Invariant: Strip patient Auth user_id and conversation_id before sending to clinician client
+  const sanitizedCases = paginated.map((c) => {
+    const { user_id: _uid, conversation_id: _cid, ...safeCase } = c;
+    return safeCase as ReviewCase;
+  });
+
   return {
-    cases: paginated,
+    cases: sanitizedCases,
     counts,
     total,
     page,
@@ -309,7 +315,8 @@ export async function getCaseDetailAction(caseIdOrCode: string) {
         .order('created_at', { ascending: false })
         .maybeSingle();
 
-      return { caseItem: data as ReviewCase, existingFeedback: feedback || null };
+      const { user_id: _uid, conversation_id: _cid, ...safeCase } = data as ReviewCase;
+      return { caseItem: safeCase as ReviewCase, existingFeedback: feedback || null };
     }
   } catch {
     // Fallback to seed
@@ -319,7 +326,10 @@ export async function getCaseDetailAction(caseIdOrCode: string) {
     (c) => c.id === caseIdOrCode || c.case_code === caseIdOrCode
   );
 
-  return { caseItem: found || SEED_REVIEW_CASES[0], existingFeedback: null };
+  const fallbackTarget = found || SEED_REVIEW_CASES[0];
+  const { user_id: _uid, conversation_id: _cid, ...safeFallback } = fallbackTarget;
+
+  return { caseItem: safeFallback as ReviewCase, existingFeedback: null };
 }
 
 /**

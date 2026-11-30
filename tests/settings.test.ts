@@ -30,6 +30,11 @@ interface MockDb {
   reports: { id: string; user_id: string; title: string }[]
   report_values: { id: string; user_id: string; report_id: string; test_name: string }[]
   audit_log: { id: string; user_id: string | null; action: string; entity: string }[]
+  user_medicines: any[]
+  health_readings: any[]
+  check_ins: any[]
+  notifications: any[]
+  notification_settings: any[]
 }
 
 let mockDb: MockDb = {
@@ -39,6 +44,11 @@ let mockDb: MockDb = {
   reports: [],
   report_values: [],
   audit_log: [],
+  user_medicines: [],
+  health_readings: [],
+  check_ins: [],
+  notifications: [],
+  notification_settings: [],
 }
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -50,7 +60,7 @@ vi.mock('@/lib/supabase/server', () => ({
       updateUser: mockUpdateUser,
     },
     from: (table: keyof MockDb) => {
-      let filtered = [...mockDb[table]]
+      let filtered = [...(mockDb[table] || [])]
       let lastUserIdFilter: string | null = null
       let isSingle = false
 
@@ -148,6 +158,11 @@ describe('SafeSteps Settings Specifications', () => {
         { id: 'audit-1', user_id: 'user-alice-111', action: 'login', entity: 'session' },
         { id: 'audit-2', user_id: 'user-bob-222', action: 'login', entity: 'session' },
       ],
+      user_medicines: [],
+      health_readings: [],
+      check_ins: [],
+      notifications: [],
+      notification_settings: [],
     }
 
     mockAdminDeleteUser.mockResolvedValue({ error: null })
