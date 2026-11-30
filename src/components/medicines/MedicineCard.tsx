@@ -14,6 +14,7 @@ import {
   BellOff,
   Calendar,
   AlertCircle,
+  CheckCircle2,
 } from 'lucide-react'
 import { UserMedicineRecord } from '@/medications/validation'
 
@@ -104,20 +105,20 @@ export function MedicineCard({
                   {medicine.name}
                 </h3>
                 {medicine.paused ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                    <PauseCircle className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                     Paused
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                     Active
                   </span>
                 )}
 
                 {hasInteraction && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200">
-                    <AlertCircle className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                     Possible interaction
                   </span>
                 )}
@@ -136,11 +137,11 @@ export function MedicineCard({
           <div className="relative">
             <button
               type="button"
-              aria-label="Options"
+              aria-label={`Options for ${medicine.name}`}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
+              className="w-11 h-11 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
             >
-              <MoreVertical className="w-5 h-5" />
+              <MoreVertical className="w-5 h-5" aria-hidden="true" />
             </button>
 
             {menuOpen && (

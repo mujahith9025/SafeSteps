@@ -8,9 +8,11 @@ import {
   LogOut,
   ChevronUp,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react'
 import { logoutAction } from '@/app/(auth)/actions'
 import { useTranslations } from 'next-intl'
+import { openOnboardingTour } from './OnboardingTour'
 
 export interface UserMenuProps {
   user?: {
@@ -162,6 +164,19 @@ export function UserMenu({ user, isCollapsed = false, className = '' }: UserMenu
               <SettingsIcon className="w-4 h-4 text-slate-500" />
               <span>{t('userMenuSettings')}</span>
             </Link>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false)
+                openOnboardingTour()
+              }}
+              className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 rounded-lg flex items-center gap-2.5 transition-colors font-medium cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-teal-600" />
+              <span>Product Tour</span>
+            </button>
           </div>
 
           <div className="border-t border-slate-100 my-1" />

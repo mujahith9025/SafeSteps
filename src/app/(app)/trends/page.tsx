@@ -22,7 +22,19 @@ import { computeTrendStatistics } from '@/trends/stats'
 import { MetricSelector } from '@/components/trends/MetricSelector'
 import { DateRangeSelector } from '@/components/trends/DateRangeSelector'
 import { StatCardsRow } from '@/components/trends/StatCardsRow'
-import { TrendLineChart } from '@/components/trends/TrendLineChart'
+import dynamic from 'next/dynamic'
+
+const TrendLineChart = dynamic(
+  () => import('@/components/trends/TrendLineChart').then((mod) => mod.TrendLineChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs min-h-[340px] flex items-center justify-center animate-pulse text-slate-400 text-xs">
+        Loading biomarker chart...
+      </div>
+    ),
+  }
+)
 import { TrendsAISummaryCard } from '@/components/trends/TrendsAISummaryCard'
 import { ReadingsTable } from '@/components/trends/ReadingsTable'
 import { AddReadingPanel } from '@/components/trends/AddReadingPanel'

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Flag, X, CheckCircle2, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react';
+import { useModalA11y } from '@/hooks/useModalA11y';
 
 export interface ReportProblemModalProps {
   isOpen: boolean;
@@ -30,6 +31,12 @@ export function ReportProblemModal({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const modalRef = useModalA11y<HTMLDivElement>({
+    isOpen,
+    onClose,
+    disabled: isSubmitting,
+  });
 
   if (!isOpen) return null;
 
@@ -84,16 +91,20 @@ export function ReportProblemModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="report-modal-title"
+      role="presentation"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-modal-title"
+        className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 focus:outline-none"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2.5 text-slate-900">
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-200 shrink-0">
-              <Flag className="w-4 h-4" />
+              <Flag className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
               <h3 id="report-modal-title" className="font-bold text-base text-slate-900">
@@ -107,10 +118,10 @@ export function ReportProblemModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100"
+            aria-label="Close dialog"
+            className="w-11 h-11 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

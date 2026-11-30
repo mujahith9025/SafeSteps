@@ -61,7 +61,7 @@ export function AdminOverviewClient({ initialStats, healthData }: Props) {
           </nav>
 
           <div className="flex items-center gap-2 bg-[#DCE9FF]/70 text-[#0D1C2E] px-3.5 py-1 rounded-full text-xs font-medium shadow-xs">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#005C55] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#005C55] animate-pulse motion-reduce:animate-none" />
             <span>Live Ingestion Active • Sync interval 10s</span>
           </div>
         </div>

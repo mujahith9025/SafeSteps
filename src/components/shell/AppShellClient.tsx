@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { DisclaimerBanner } from '@/components/layout/DisclaimerBanner'
 import { AppSidebar } from './AppSidebar'
 import { AppTopBar } from './AppTopBar'
+import { OnboardingTour } from './OnboardingTour'
 
 export interface AppShellClientProps {
   user?: {
@@ -68,6 +69,9 @@ export function AppShellClient({ user, children }: AppShellClientProps) {
           </main>
         </div>
       </div>
+
+      {/* 5. First-time & Replayable Onboarding Tour */}
+      <OnboardingTour userId={user?.id} />
     </div>
   )
 }

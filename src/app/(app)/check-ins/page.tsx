@@ -79,32 +79,37 @@ export default function CheckInsPage() {
     switch (status) {
       case "scheduled":
         return (
-          <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
-            Scheduled
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">
+            <Clock className="w-3 h-3 text-teal-700" aria-hidden="true" />
+            <span>Scheduled</span>
           </span>
         );
       case "sent":
         return (
-          <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold animate-pulse">
-            Ready to answer
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold animate-pulse motion-reduce:animate-none">
+            <AlertCircle className="w-3 h-3 text-amber-700" aria-hidden="true" />
+            <span>Ready to answer</span>
           </span>
         );
       case "answered":
         return (
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-            Completed
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+            <CheckCircle className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+            <span>Completed</span>
           </span>
         );
       case "skipped":
         return (
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
-            Skipped
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+            <SkipForward className="w-3 h-3 text-slate-500" aria-hidden="true" />
+            <span>Skipped</span>
           </span>
         );
       case "cancelled":
         return (
-          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
-            Cancelled
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">
+            <X className="w-3 h-3 text-slate-400" aria-hidden="true" />
+            <span>Cancelled</span>
           </span>
         );
       default:

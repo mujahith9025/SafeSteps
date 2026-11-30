@@ -291,8 +291,17 @@ export default function CheckInDetailPage({
           <div className="space-y-3" role="radiogroup" aria-label="Symptom status comparison">
             {/* Better */}
             <div
+              role="radio"
+              aria-checked={selectedAnswer === "better"}
+              tabIndex={0}
               onClick={() => setSelectedAnswer("better")}
-              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 ${
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setSelectedAnswer("better");
+                }
+              }}
+              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                 selectedAnswer === "better"
                   ? "bg-emerald-50/80 border-emerald-500 shadow-sm ring-2 ring-emerald-200"
                   : "bg-white border-border/80 hover:border-slate-300 hover:bg-slate-50/50"
@@ -329,8 +338,17 @@ export default function CheckInDetailPage({
 
             {/* About the same */}
             <div
+              role="radio"
+              aria-checked={selectedAnswer === "same"}
+              tabIndex={0}
               onClick={() => setSelectedAnswer("same")}
-              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 ${
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setSelectedAnswer("same");
+                }
+              }}
+              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                 selectedAnswer === "same"
                   ? "bg-blue-50/80 border-blue-500 shadow-sm ring-2 ring-blue-200"
                   : "bg-white border-border/80 hover:border-slate-300 hover:bg-slate-50/50"
@@ -367,8 +385,17 @@ export default function CheckInDetailPage({
 
             {/* Worse */}
             <div
+              role="radio"
+              aria-checked={selectedAnswer === "worse"}
+              tabIndex={0}
               onClick={() => setSelectedAnswer("worse")}
-              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 ${
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  setSelectedAnswer("worse");
+                }
+              }}
+              className={`p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
                 selectedAnswer === "worse"
                   ? "bg-amber-50/80 border-amber-500 shadow-sm ring-2 ring-amber-200"
                   : "bg-white border-border/80 hover:border-slate-300 hover:bg-slate-50/50"

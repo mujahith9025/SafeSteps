@@ -10,6 +10,8 @@ import {
   Filter,
   CheckCircle2,
   AlertTriangle,
+  AlertCircle,
+  Clock,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -100,21 +102,24 @@ export function ClinicianQueueClient({
     switch (p) {
       case 'high':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
-            High
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-900 border border-red-200">
+            <AlertTriangle className="w-3 h-3 text-red-700" aria-hidden="true" />
+            <span>High</span>
           </span>
         );
       case 'medium':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-            Medium
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-200">
+            <AlertCircle className="w-3 h-3 text-amber-700" aria-hidden="true" />
+            <span>Medium</span>
           </span>
         );
       case 'low':
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            Low
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-950 border border-emerald-200">
+            <CheckCircle2 className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+            <span>Low</span>
           </span>
         );
     }
@@ -124,26 +129,30 @@ export function ClinicianQueueClient({
     switch (s) {
       case 'new':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-            New
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+            <ShieldAlert className="w-3 h-3 text-blue-700" aria-hidden="true" />
+            <span>New</span>
           </span>
         );
       case 'in_review':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-            In review
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+            <Clock className="w-3 h-3 text-amber-700" aria-hidden="true" />
+            <span>In review</span>
           </span>
         );
       case 'resolved':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
-            Resolved
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-900 border border-teal-200">
+            <CheckCircle2 className="w-3 h-3 text-teal-700" aria-hidden="true" />
+            <span>Resolved</span>
           </span>
         );
       case 'escalated':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200">
-            Escalated
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-900 border border-purple-200">
+            <ExternalLink className="w-3 h-3 text-purple-700" aria-hidden="true" />
+            <span>Escalated</span>
           </span>
         );
     }

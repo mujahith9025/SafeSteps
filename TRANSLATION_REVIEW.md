@@ -53,7 +53,33 @@ This document outlines all translated strings in **Tamil (`ta`)** and **Hindi (`
 
 ---
 
-## 5. Reviewer Sign-Off Checklist
+## 5. Level 3 Features: Medication Safety, Interactions, Check-ins & Voice
+
+| Context / Key | English Original | Tamil Translation (`ta`) | Hindi Translation (`hi`) | Native Reviewer Guidance |
+|---|---|---|---|---|
+| **Interaction Critical**<br>`medications.severityCritical` | *"Important Warning"* | முக்கிய எச்சரிக்கை | महत्वपूर्ण चेतावनी | **HIGH**: Alerting patients to dangerous or contraindicated drug combinations without inciting panic. |
+| **Interaction Moderate**<br>`medications.severityModerate` | *"Notice"* | அறிவிப்பு | सूचना | **MEDIUM**: Informs of timing adjustments or potential mild side effects. |
+| **Interaction Minor**<br>`medications.severityMinor` | *"Information"* | தகவல் | जानकारी | **LOW**: Advisory guidance regarding food or routine supplements. |
+| **Active Course**<br>`medications.activeCourse` | *"Active"* | செயலில் உள்ளது | सक्रिय | Clear status indicating current prescription regimen. |
+| **Paused Course**<br>`medications.pausedCourse` | *"Paused"* | நிறுத்தப்பட்டுள்ளது | रोका गया | Temporarily discontinued medication. |
+| **Interaction Found**<br>`medications.interactionFound` | *"Possible interaction"* | சாத்தியமான மருந்து தொடர்பு | संभावित दवा प्रभाव | Clinical flag prompting patient to consult GP or pharmacist. |
+| **No Interactions**<br>`medications.noInteractions` | *"No known interactions found"* | அறியப்பட்ட தொடர்புகள் எதுவும் இல்லை | कोई ज्ञात प्रतिकूल प्रभाव नहीं मिला | Reassurance based on evaluated drug database. |
+| **Check-in Nudge**<br>`checkins.nudgeUpcoming` | *"Scheduled recovery touchpoint"* | திட்டமிடப்பட்ட மீட்பு பின்தொடர்தல் | निर्धारित सुधार जांच | Proactive patient monitoring follow-up reminder. |
+| **Check-in Ready**<br>`checkins.nudgeReady` | *"Ready to answer"* | பதிலளிக்கத் தயார் | जवाब देने के लिए तैयार | Actionable prompt for user to log recovery progress. |
+| **Recovery Status: Better**<br>`checkins.nudgeBetter` | *"Better"* | குணமாகிறது | बेहतर | Symptom improvement indication. |
+| **Recovery Status: Same**<br>`checkins.nudgeSame` | *"About the same"* | மாற்றமில்லை | लगभग समान | Symptom persistence indication. |
+| **Recovery Status: Worse**<br>`checkins.nudgeWorse` | *"Worse"* | மோசமாகிறது | पहले से खराब | **HIGH**: Triggers clinical escalation and doctor recommendation. |
+| **Voice Listening**<br>`voice.listeningTitle` | *"Listening to your symptoms..."* | உங்கள் அறிகுறிகளைக் கவனிக்கிறது... | आपके लक्षण सुने जा रहे हैं... | Live microphone status for speech consultation. |
+| **Voice Natural Guidance**<br>`voice.speakNaturally` | *"Speak naturally in your preferred language"* | உங்கள் மொழியில் இயல்பாகப் பேசுங்கள் | अपनी पसंदीदा भाषा में स्वाभाविक रूप से बोलें | Reassures multilingual and Tanglish/Hinglish speakers. |
+| **Voice Review**<br>`voice.stopAndReview` | *"Stop and review transcript"* | நிறுத்தி உரையைக் காண்க | रोकें और टेक्स्ट की समीक्षा करें | **CRITICAL**: Enforces safety invariant that voice NEVER auto-sends without patient review. |
+| **Onboarding Tour Step 1**<br>`tour.step1Title` | *"Keep track of your medicines"* | உங்கள் மருந்துகளைக் கண்காணியுங்கள் | अपनी दवाओं का ट्रैक रखें | Product walkthrough first-time orientation. |
+| **Onboarding Tour Step 2**<br>`tour.step2Title` | *"Log vitals & identify health trends"* | அளவீடுகளைப் பதிவு செய்து போக்குகளைக் கண்டறியுங்கள் | लक्षण दर्ज करें और रुझान पहचानें | Biomarker and vital progression charting tour step. |
+| **Onboarding Tour Step 3**<br>`tour.step3Title` | *"Speak or share photos of symptoms"* | குரல் அல்லது புகைப்படங்கள் மூலம் அறிகுறிகளைப் பகிருங்கள் | लक्षणों को बोलकर या फोटो साझा करके बताएं | Multimodal microphone and camera triage tour step. |
+| **Onboarding Tour Step 4**<br>`tour.step4Title` | *"Receive proactive recovery check-ins"* | சுயநல மீட்பு பின்தொடர்தல்களைப் பெறுங்கள் | सक्रिय स्वास्थ्य सुधार जांच प्राप्त करें | Follow-up recovery and escalation tour step. |
+
+---
+
+## 6. Reviewer Sign-Off Checklist
 
 - [ ] **Tamil Medical Terminology Validation**: Verify that clinical descriptions do not sound overly archaic while remaining dignified and unambiguous.
 - [ ] **Hindi Devanagari Dialect Suitability**: Verify that Hindi wording is comprehensible to both urban and semi-rural users without overly Sanskritized or localized slang.

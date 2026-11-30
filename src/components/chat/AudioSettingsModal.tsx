@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { Volume2, X, Sliders, AlertCircle, Check } from "lucide-react";
 import { SpeechRate } from "@/hooks/useSpeechSynthesis";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 export interface AudioSettingsModalProps {
   isOpen: boolean;
@@ -27,40 +28,30 @@ export function AudioSettingsModal({
   missingLanguageVoice,
   languageWarning,
 }: AudioSettingsModalProps) {
-  const modalRef = useRef<HTMLDivElement>(null);
-
-  // Close on Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const modalRef = useModalA11y<HTMLDivElement>({
+    isOpen,
+    onClose,
+  });
 
   if (!isOpen) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="audio-settings-title"
+      role="presentation"
     >
       <div
         ref={modalRef}
-        className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-border p-5 sm:p-6 flex flex-col gap-5 animate-in zoom-in-95 duration-150"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="audio-settings-title"
+        className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-border p-5 sm:p-6 flex flex-col gap-5 animate-in zoom-in-95 duration-150 focus:outline-none"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between pb-3 border-b border-border/70">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-teal-50 text-primary flex items-center justify-center">
-              <Volume2 className="w-4 h-4" />
+              <Volume2 className="w-4 h-4" aria-hidden="true" />
             </div>
             <h2 id="audio-settings-title" className="font-bold text-base sm:text-lg text-text-main">
               Speech &amp; Audio Settings
@@ -69,10 +60,10 @@ export function AudioSettingsModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-text-muted hover:text-text-main hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close audio settings"
+            className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl text-text-muted hover:text-text-main hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Close audio settings dialog"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

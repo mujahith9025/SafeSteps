@@ -8,9 +8,11 @@ import {
   LogOut,
   Check,
   Calendar,
+  Sparkles,
 } from 'lucide-react'
 import { ChangePasswordModal } from './ChangePasswordModal'
 import { logoutAction, logoutAllDevicesAction } from '@/app/(app)/settings/actions'
+import { openOnboardingTour } from '@/components/shell'
 
 export interface SettingsAccountSectionProps {
   user: {
@@ -145,8 +147,16 @@ export function SettingsAccountSection({ user }: SettingsAccountSectionProps) {
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
+              onClick={openOnboardingTour}
+              className="h-11 min-h-[44px] px-4 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/90 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-teal-700" aria-hidden="true" />
+              <span>Replay Product Tour</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsPasswordModalOpen(true)}
-              className="h-11 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="h-11 min-h-[44px] px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
               <KeyRound className="w-4 h-4 text-slate-600" />
               <span>Change password</span>
@@ -155,18 +165,18 @@ export function SettingsAccountSection({ user }: SettingsAccountSectionProps) {
               type="button"
               disabled={isLoggingOut}
               onClick={handleLogout}
-              className="h-11 px-4 bg-slate-200/80 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="h-11 min-h-[44px] px-4 bg-slate-200/80 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <LogOut className="w-4 h-4 text-slate-600" />
+              <LogOut className="w-4 h-4 text-slate-600" aria-hidden="true" />
               <span>{isLoggingOut ? 'Signing out...' : 'Log out'}</span>
             </button>
             <button
               type="button"
               disabled={isLoggingOutAll}
               onClick={handleLogoutAll}
-              className="h-11 px-4 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="h-11 min-h-[44px] px-4 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <LogOut className="w-4 h-4 text-red-600" />
+              <LogOut className="w-4 h-4 text-red-600" aria-hidden="true" />
               <span>{isLoggingOutAll ? 'Signing out everywhere...' : 'Log out of all devices'}</span>
             </button>
           </div>

@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { X, Target, RotateCcw, ShieldCheck, Check } from 'lucide-react'
 import { MetricType, TargetRange } from '@/trends/types'
 import { DEFAULT_ADULT_TARGET_RANGES } from '@/trends/ranges'
+import { useModalA11y } from '@/hooks/useModalA11y'
 
 interface TargetRangesModalProps {
   isOpen: boolean
@@ -30,6 +31,11 @@ export function TargetRangesModal({
 
   const defaultRange = DEFAULT_ADULT_TARGET_RANGES[metric]
 
+  const modalRef = useModalA11y<HTMLDivElement>({
+    isOpen,
+    onClose,
+  })
+
   const handleReset = () => {
     setMinPrimary(defaultRange.minPrimary)
     setMaxPrimary(defaultRange.maxPrimary)
@@ -53,16 +59,22 @@ export function TargetRangesModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn" role="presentation">
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="target-range-title"
+        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 focus:outline-none"
+      >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400 flex items-center justify-center">
-              <Target className="w-4 h-4" />
+              <Target className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 id="target-range-title" className="text-base font-bold text-slate-900 dark:text-white">
                 Customize Target Range
               </h3>
               <p className="text-xs text-slate-500">
@@ -73,9 +85,10 @@ export function TargetRangesModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-full"
+            aria-label="Close dialog"
+            className="w-11 h-11 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

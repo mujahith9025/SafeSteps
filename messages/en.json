@@ -244,5 +244,45 @@
     "serverErrorTitle": "Something Went Wrong",
     "serverErrorDesc": "A temporary server error occurred. Please try again.",
     "returnHome": "Return to Home"
+  },
+  "tour": {
+    "title": "Welcome to SafeSteps",
+    "stepIndicator": "Step {current} of {total}",
+    "skip": "Skip tour",
+    "back": "Back",
+    "step1Title": "Keep track of your medicines",
+    "step1Desc": "Add your prescriptions and over-the-counter remedies. SafeSteps automatically checks for known interactions and contraindications so you can stay safe.",
+    "step1Next": "Next: Health trends",
+    "step2Title": "Log vitals & identify health trends",
+    "step2Desc": "Track blood pressure, temperature, glucose, and oxygen readings. Get plain-language summaries prepared to show your GP or specialist.",
+    "step2Next": "Next: Voice & Photos",
+    "step3Title": "Speak or share photos of symptoms",
+    "step3Desc": "Ask medical queries naturally using live microphone input or upload clear images of physical symptoms and paper test results for instant clarity.",
+    "step3Next": "Next: Proactive Check-ins",
+    "step4Title": "Receive proactive recovery check-ins",
+    "step4Desc": "SafeSteps gently checks in with you over the next few days to see if symptoms ease or if medical escalation might be recommended.",
+    "step4Next": "Get started with SafeSteps"
+  },
+  "medications": {
+    "severityCritical": "Important Warning",
+    "severityModerate": "Notice",
+    "severityMinor": "Information",
+    "activeCourse": "Active",
+    "pausedCourse": "Paused",
+    "interactionFound": "Possible interaction",
+    "noInteractions": "No known interactions found"
+  },
+  "checkins": {
+    "nudgeUpcoming": "Scheduled recovery touchpoint",
+    "nudgeReady": "Ready to answer",
+    "nudgeBetter": "Better",
+    "nudgeSame": "About the same",
+    "nudgeWorse": "Worse"
+  },
+  "voice": {
+    "listeningTitle": "Listening to your symptoms...",
+    "speakNaturally": "Speak naturally in your preferred language",
+    "stopAndReview": "Stop and review transcript",
+    "voiceInputLabel": "Voice input dictation"
   }
 }
