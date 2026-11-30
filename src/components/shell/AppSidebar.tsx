@@ -64,6 +64,12 @@ export function AppSidebar({
   const t = useTranslations('shell')
   const drawerRef = useRef<HTMLDivElement>(null)
 
+  // If this sidebar instance is designated as the mobile drawer (onCloseMobile is provided)
+  // and isMobileOpen is false, render nothing so it never renders in normal flow.
+  if (onCloseMobile && !isMobileOpen) {
+    return null
+  }
+
   const navItems: NavItem[] = [
     { label: t('navChat'), href: '/chat', icon: MessageSquare },
     { label: t('navReports'), href: '/reports', icon: FileText },

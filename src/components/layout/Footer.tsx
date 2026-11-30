@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PhoneCall, AlertOctagon, HeartHandshake } from "lucide-react";
 import { Logo } from "./Logo";
+import { isAppShellRoute, isEmergencyRoute, isAboutRoute } from "@/lib/routes";
 
 export function Footer() {
   const pathname = usePathname();
 
-  // Hide marketing footer on emergency screen
-  if (pathname === "/emergency") {
+  // Hide marketing footer on emergency screen, standalone about page, and full-screen app/admin/clinician portals
+  if (isEmergencyRoute(pathname) || isAboutRoute(pathname) || isAppShellRoute(pathname)) {
     return null;
   }
   return (

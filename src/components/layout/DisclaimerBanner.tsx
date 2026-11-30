@@ -3,17 +3,28 @@
 import React from "react";
 import { Info, PhoneCall } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import { isAppShellRoute, isEmergencyRoute } from "@/lib/routes";
 
 interface DisclaimerBannerProps {
   className?: string;
   showEmergencyCall?: boolean;
+  hideOnAppRoutes?: boolean;
 }
 
 export function DisclaimerBanner({
   className = "",
   showEmergencyCall = true,
+  hideOnAppRoutes = false,
 }: DisclaimerBannerProps) {
+  const pathname = usePathname();
   const t = useTranslations("disclaimer");
+
+  // When used in root layout, suppress on app portal, admin/clinician shells, and emergency
+  // (Those portals mount their own dedicated regulatory / emergency headers)
+  if (hideOnAppRoutes && (isAppShellRoute(pathname) || isEmergencyRoute(pathname))) {
+    return null;
+  }
 
   return (
     <aside

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, PhoneCall, MessageSquareText } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
+import { isAppShellRoute, isAboutRoute, isEmergencyRoute } from "@/lib/routes";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -30,8 +31,13 @@ export function Navbar() {
     };
   }, [isOpen]);
 
+  // Hide marketing navbar on interactive app portals, clinician/admin consoles, and standalone about page
+  if (isAppShellRoute(pathname) || isAboutRoute(pathname)) {
+    return null;
+  }
+
   // On emergency page: minimal header with only logo, no marketing navbar
-  if (pathname === "/emergency") {
+  if (isEmergencyRoute(pathname)) {
     return (
       <header className="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-xl border-b border-border shadow-xs">
         <div className="max-w-[1120px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">

@@ -35,19 +35,21 @@ export function AppShellClient({ user, children }: AppShellClientProps) {
       {/* 3. Main Frame (Sidebars + Workspace) */}
       <div className="flex-1 flex w-full overflow-hidden relative">
         {/* Mobile Slide-in Drawer */}
-        <AppSidebar
-          user={user}
-          isMobileOpen={isMobileOpen}
-          onCloseMobile={() => setIsMobileOpen(false)}
-        />
+        {isMobileOpen && (
+          <AppSidebar
+            user={user}
+            isMobileOpen={true}
+            onCloseMobile={() => setIsMobileOpen(false)}
+          />
+        )}
 
         {/* Tablet Collapsed Sidebar (768px - 1023px) */}
-        <div className="hidden md:flex lg:hidden h-full">
+        <div className="hidden md:flex lg:hidden h-full shrink-0">
           <AppSidebar user={user} isCollapsed={true} />
         </div>
 
         {/* Desktop Expanded Sidebar (>=1024px) */}
-        <div className="hidden lg:flex h-full">
+        <div className="hidden lg:flex h-full shrink-0">
           <AppSidebar user={user} isCollapsed={false} />
         </div>
 

@@ -75,7 +75,7 @@ export default async function RootLayout({
           >
             Skip to main content
           </a>
-          <DisclaimerBanner />
+          <DisclaimerBanner hideOnAppRoutes={true} />
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>
