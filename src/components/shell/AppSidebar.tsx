@@ -330,8 +330,16 @@ export function AppSidebar({
       </div>
 
       {/* User profile with initials & menu at bottom */}
-      <div className="pt-3 border-t border-slate-100">
+      <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
         <UserMenu user={user} isCollapsed={false} />
+        <div className="px-3 flex items-center justify-between text-xs text-slate-400">
+          <Link href="/about" className="hover:text-slate-600 transition-colors">
+            About & Disclaimer
+          </Link>
+          <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+            v3
+          </span>
+        </div>
       </div>
     </aside>
   )

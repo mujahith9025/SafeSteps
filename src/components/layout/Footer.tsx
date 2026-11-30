@@ -71,6 +71,12 @@ export function Footer() {
             className="flex flex-wrap items-center gap-6 text-caption font-medium text-text-muted shrink-0"
           >
             <Link
+              href="/about"
+              className="hover:text-text-main hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            >
+              About & Disclaimers
+            </Link>
+            <Link
               href="/#safety"
               className="hover:text-text-main hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
@@ -91,9 +97,27 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Bottom Row: Copyright Notice */}
-        <div className="pt-4 text-center md:text-left text-caption text-text-muted border-t border-border/40">
-          <p>© 2026 SafeSteps AI Assistant. All rights reserved.</p>
+        {/* Bottom Row: Copyright Notice & Version Tag */}
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-caption text-text-muted border-t border-border/40">
+          <div className="flex flex-wrap items-center gap-3">
+            <p>© 2026 SafeSteps AI Assistant. All rights reserved.</p>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-teal-50 text-teal-800 border border-teal-200">
+              v3
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
+            <Link href="/about" className="hover:text-primary transition-colors">
+              About
+            </Link>
+            <span className="text-slate-300" aria-hidden="true">&bull;</span>
+            <Link href="/privacy" className="hover:text-primary transition-colors">
+              Privacy Policy
+            </Link>
+            <span className="text-slate-300" aria-hidden="true">&bull;</span>
+            <Link href="/terms" className="hover:text-primary transition-colors">
+              Terms of Service
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

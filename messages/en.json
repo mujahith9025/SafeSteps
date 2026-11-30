@@ -284,5 +284,15 @@
     "speakNaturally": "Speak naturally in your preferred language",
     "stopAndReview": "Stop and review transcript",
     "voiceInputLabel": "Voice input dictation"
+  },
+  "about": {
+    "title": "About SafeSteps",
+    "version": "Version 3.0 (Level 3)",
+    "purposeTitle": "Purpose & Objectives",
+    "purposeBody": "SafeSteps is an intelligent patient companion designed to assist individuals in understanding symptoms, identifying red-flag emergency symptoms, managing medication schedules, checking drug interactions, and tracking longitudinal vitals.",
+    "limitationsTitle": "Clinical & Technical Limitations",
+    "limitationsBody": "SafeSteps is not a certified medical device and has not been cleared by FDA, CDSCO, or other medical regulatory bodies. It cannot diagnose diseases, prescribe medications, or replace direct clinical consultation with a licensed doctor.",
+    "disclaimerTitle": "Mandatory Clinical Disclaimer",
+    "disclaimerBody": "This platform is an academic college project developed exclusively for research and educational purposes. If you are experiencing severe chest pain, shortness of breath, loss of consciousness, stroke symptoms, or severe trauma, call emergency services (112 or 108) immediately."
   }
 }

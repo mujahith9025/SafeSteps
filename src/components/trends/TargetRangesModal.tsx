@@ -27,14 +27,14 @@ export function TargetRangesModal({
   const [maxSecondary, setMaxSecondary] = useState(currentTargetRange.maxSecondary ?? 80)
   const [label, setLabel] = useState(currentTargetRange.label || 'My Target Range')
 
-  if (!isOpen) return null
-
-  const defaultRange = DEFAULT_ADULT_TARGET_RANGES[metric]
-
   const modalRef = useModalA11y<HTMLDivElement>({
     isOpen,
     onClose,
   })
+
+  if (!isOpen) return null
+
+  const defaultRange = DEFAULT_ADULT_TARGET_RANGES[metric]
 
   const handleReset = () => {
     setMinPrimary(defaultRange.minPrimary)
