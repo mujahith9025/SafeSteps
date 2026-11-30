@@ -123,8 +123,9 @@ export default function PrivacyPolicyPage() {
                   the lab metrics are extracted.
                 </li>
                 <li>
-                  <strong>Zero Biometrics:</strong> We do not collect, process, or retain voice recordings,
-                  fingerprints, facial scans, or government national identity credentials.
+                  <strong>Zero Biometrics &amp; Voice Privacy:</strong> We do not collect, process, or retain voice recordings,
+                  fingerprints, facial scans, or government national identity credentials. Voice input operates entirely through
+                  your browser&apos;s standard Web Speech API; SafeSteps servers never intercept, receive, or store voice audio.
                 </li>
               </ul>
             </section>

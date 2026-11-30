@@ -17,27 +17,32 @@ const nextConfig: NextConfig = {
   async headers() {
     // -------------------------------------------------------------------------
     // Content Security Policy (CSP) Sources:
-    // - Next.js: 'self', 'unsafe-inline', 'unsafe-eval' (hydration & runtime scripts)
+    // - Next.js: 'self', 'unsafe-inline' (hydration & runtime scripts; unsafe-eval in dev only)
     // - Supabase: https://*.supabase.co, wss://*.supabase.co (REST, Auth, Realtime)
     // - Fonts: https://fonts.googleapis.com, https://fonts.gstatic.com, data:
-    // - AI Services: https://generativelanguage.googleapis.com, https://api.groq.com
+    // - Backend AI: Gemini & Groq APIs run strictly server-side (isolated from connect-src)
     // - Strict isolation: frame-ancestors 'none', form-action 'self', base-uri 'self'
     // -------------------------------------------------------------------------
+    const scriptSrc =
+      process.env.NODE_ENV === "production"
+        ? "script-src 'self' 'unsafe-inline'"
+        : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+
     const cspDirectives = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      scriptSrc,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com https://api.groq.com",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; ");
 
-    // Start in Report-Only mode by default per Level 3 requirement; toggle to enforced via CSP_MODE=enforced
-    const isEnforced = process.env.CSP_MODE === "enforced";
-    const cspHeaderName = isEnforced ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
+    // Enforce Content-Security-Policy by default; allow report-only via CSP_MODE=report_only
+    const isReportOnly = process.env.CSP_MODE === "report_only";
+    const cspHeaderName = isReportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
 
     return [
       {

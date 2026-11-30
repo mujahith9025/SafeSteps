@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Volume2, X, Sliders, AlertCircle, Check } from "lucide-react";
+import { Volume2, X, Sliders, AlertCircle, Check, Shield } from "lucide-react";
 import { SpeechRate } from "@/hooks/useSpeechSynthesis";
 import { useModalA11y } from "@/hooks/useModalA11y";
 
@@ -154,6 +154,14 @@ export function AudioSettingsModal({
               <span>{languageWarning}</span>
             </div>
           )}
+        </div>
+
+        {/* Privacy Transparency Notice (SEC-09) */}
+        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-start gap-2.5 text-xs text-text-muted">
+          <Shield className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            <strong>Privacy Notice:</strong> Voice input is converted to text locally by your browser&apos;s Web Speech engine. SafeSteps never records, intercepts, or stores your personal voice audio.
+          </span>
         </div>
 
         {/* Footer */}
