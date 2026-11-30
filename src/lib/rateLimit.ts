@@ -217,25 +217,43 @@ function createHybridResult(
   return hybrid as HybridRateLimitResult;
 }
 
+// Strict IPv4 and IPv6 syntax validation to defend against header injection
+const IPV4_PATTERN = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+const IPV6_PATTERN = /^(?:[a-f0-9]{1,4}:){1,7}[a-f0-9]{1,4}$/i;
+
+function isValidIp(ip: string): boolean {
+  const trimmed = ip.trim();
+  return IPV4_PATTERN.test(trimmed) || IPV6_PATTERN.test(trimmed);
+}
+
 /**
- * Extracts client IP safely from request headers with reliable fallback.
+ * Extracts client IP safely from request headers with anti-spoofing defense.
+ * Prioritizes trusted reverse-proxy headers (x-real-ip, cf-connecting-ip)
+ * over client-controlled x-forwarded-for headers to prevent Denial of Wallet bypasses.
  */
 export function getClientIp(headers: Headers): string {
   try {
-    const xForwardedFor = headers.get("x-forwarded-for");
-    if (xForwardedFor) {
-      const firstIp = xForwardedFor.split(",")[0]?.trim();
-      if (firstIp) return firstIp;
-    }
-
+    // 1. Prioritize trusted reverse-proxy headers that clients cannot forge
     const xRealIp = headers.get("x-real-ip");
-    if (xRealIp && xRealIp.trim()) {
+    if (xRealIp && isValidIp(xRealIp)) {
       return xRealIp.trim();
     }
 
     const cfConnectingIp = headers.get("cf-connecting-ip");
-    if (cfConnectingIp && cfConnectingIp.trim()) {
+    if (cfConnectingIp && isValidIp(cfConnectingIp)) {
       return cfConnectingIp.trim();
+    }
+
+    // 2. Fall back to x-forwarded-for with validation
+    const xForwardedFor = headers.get("x-forwarded-for");
+    if (xForwardedFor) {
+      const candidates = xForwardedFor.split(",").map((s) => s.trim());
+      // Pick first syntactically valid IP address
+      for (const candidate of candidates) {
+        if (candidate && isValidIp(candidate)) {
+          return candidate;
+        }
+      }
     }
   } catch {
     // Never crash on header parsing failure

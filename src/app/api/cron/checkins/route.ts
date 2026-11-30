@@ -16,21 +16,26 @@ export async function POST(req: NextRequest) {
 
 async function handleCron(req: NextRequest) {
   try {
-    // 1. Authorization check
+    // 1. Authorization check (Fail-Closed)
     const cronSecret = process.env.CRON_SECRET;
     const authHeader = req.headers.get('authorization');
     const vercelCronHeader = req.headers.get('x-vercel-cron');
     const keyQuery = req.nextUrl.searchParams.get('key');
     cronQuerySchema.parse({ key: keyQuery || undefined });
 
-    if (cronSecret) {
-      const isBearerValid = authHeader === `Bearer ${cronSecret}`;
-      const isQueryValid = keyQuery === cronSecret;
-      const isVercelCron = vercelCronHeader === '1';
+    if (!cronSecret) {
+      return NextResponse.json(
+        { error: 'Unauthorized: CRON_SECRET must be configured to invoke cron jobs.' },
+        { status: 401 }
+      );
+    }
 
-      if (!isBearerValid && !isQueryValid && !isVercelCron) {
-        return NextResponse.json({ error: 'Unauthorized cron invocation.' }, { status: 401 });
-      }
+    const isBearerValid = authHeader === `Bearer ${cronSecret}`;
+    const isQueryValid = keyQuery === cronSecret;
+    const isVercelCron = vercelCronHeader === '1';
+
+    if (!isBearerValid && !isQueryValid && !isVercelCron) {
+      return NextResponse.json({ error: 'Unauthorized cron invocation.' }, { status: 401 });
     }
 
     // 2. Run idempotent check-in processor
