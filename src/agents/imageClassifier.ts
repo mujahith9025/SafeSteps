@@ -68,7 +68,7 @@ export async function classifyImage(
   }
 
   const client = getGeminiClient();
-  const model = getGeminiModel() || "gemini-2.5-flash-lite";
+  const model = getGeminiModel() || "gemini-2.0-flash";
 
   const base64Data = imageBuffer.toString("base64");
 

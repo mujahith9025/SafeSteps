@@ -76,9 +76,9 @@ export type AgentTask =
 
 export function getModelTier(task: AgentTask): string {
   // Fast, cost-efficient model for fast classification, rewriting, and reranking
-  const fastModel = process.env.GEMINI_FAST_MODEL || "gemini-2.5-flash";
+  const fastModel = process.env.GEMINI_FAST_MODEL || process.env.GEMINI_MODEL || "gemini-2.0-flash";
   // Stronger clinical reasoning model for clinical triage, medications, and lab reports
-  const reasoningModel = process.env.GEMINI_REASONING_MODEL || "gemini-2.5-flash";
+  const reasoningModel = process.env.GEMINI_REASONING_MODEL || process.env.GEMINI_MODEL || "gemini-2.0-flash";
 
   switch (task) {
     case "router":

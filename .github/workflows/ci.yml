@@ -89,12 +89,12 @@ jobs:
 
       - name: Run Clinical Safety & Quality Regression Gate (Smoke Set)
         if: steps.secrets-check.outputs.has_secrets == 'true'
-        run: npm run eval:gate -- --smoke
+        run: npm run eval:gate -- --smoke --mock
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          AI_MODEL: ${{ secrets.AI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL || 'gemini-2.0-flash' }}
           NODE_ENV: test

@@ -12,7 +12,7 @@ import { z } from "zod";
 const serverEnvSchema = z.object({
   GEMINI_API_KEY: z.string().min(1, "GEMINI_API_KEY is required for clinical guidance model execution."),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, "SUPABASE_SERVICE_ROLE_KEY is required for serverless administrative database access."),
-  GEMINI_MODEL: z.string().optional().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().optional().default("gemini-2.0-flash"),
   GROQ_API_KEY: z.string().optional(),
   GROQ_MODEL: z.string().optional(),
   CRON_SECRET: z.string().optional(),
@@ -20,8 +20,8 @@ const serverEnvSchema = z.object({
   VAPID_SUBJECT: z.string().optional(),
   SENTRY_DSN: z.string().optional(),
   AI_ENABLED: z.string().optional().default("true"),
-  GEMINI_FAST_MODEL: z.string().optional().default("gemini-2.5-flash"),
-  GEMINI_REASONING_MODEL: z.string().optional().default("gemini-2.5-flash"),
+  GEMINI_FAST_MODEL: z.string().optional().default("gemini-2.0-flash"),
+  GEMINI_REASONING_MODEL: z.string().optional().default("gemini-2.0-flash"),
   DAILY_USER_TOKEN_LIMIT: z.string().optional().default("50000"),
   NODE_ENV: z.enum(["development", "test", "production"]).optional().default("development"),
 });
