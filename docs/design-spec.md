@@ -1071,15 +1071,629 @@ Below is an exhaustive comparison between the initial written brief and the Stit
 
 ---
 
-## 8. Summary & Awaiting User Confirmation
 
-- **Git Branch:** `level-2` (checked out from `main`).
-- **Level 1 Baseline Verification:**
-  - `npm run build`: **PASSED** (0 errors).
-  - `npm test`: **PASSED** (15/15 unit tests passing).
-  - `npm run lint`: **FAILED** (12 TypeScript `any` / unused variable warnings; kept untouched as instructed).
-- **Stitch MCP Review:** 21 Level 2 screens thoroughly inspected in READ-ONLY mode.
-- **Design Specification:** Comprehensive Level 2 specification, 21-screen inventory table, component catalog, exact copy inventory, and discrepancy analysis appended to [docs/design-spec.md](file:///d:/My%20Project/Safe%20Steps/docs/design-spec.md).
+
+---
+
+# 9. Level 3 Specification & Design System Expansion
+
+> **Source Project:** SafeSteps Health Design System (Stitch Project ID: `27670201492838515`)  
+> **Expansion Scope:** Medication Module, Health Trends, Voice & Multimodal Consultation, Proactive Check-ins, Clinician Review Portal, Admin System Governance, Resilient UI States, and Mobile Screens.  
+> **Status:** Draft / Complete Design Specification. *(No application code written).*
+
+---
+
+## 9.1 Level 3 Screen Inventory Table
+
+The Level 3 Stitch canvas introduces 21 comprehensive screens that elevate SafeSteps from an acute triage tool into an enterprise-grade clinical guidance, medication safety, recovery monitoring, and clinical governance ecosystem.
+
+| # | Screen Name (Stitch) | Device Target | Dimensions (px) | Application Route Mapping | Purpose & Architectural Role |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| **29** | **SafeSteps - Advanced Signed-In App Components & Style Guide** | Desktop / Reference | 2560 × 11420 | Design System / Style Guide | Master specimen library for Level 3: charts, telemetry cards, clinician badges, voice waveform controls, medication cards, interaction alerts, review tables, care timelines, and agent multi-step traceability labels. |
+| **30** | **SafeSteps - My Medicines** | Desktop | 2560 × 3148 | `/medicines` | Patient medication dashboard displaying active prescriptions, OTC drugs, PRN inhalers, dosage schedule chips, reminder toggles, course progress bars, and high-visibility interaction alert banners. |
+| **31** | **SafeSteps - Interaction Check** | Desktop | 2560 × 4022 | `/medicines/interactions` | Interactive multi-drug interaction screening engine. Patients select combinations of prescriptions and supplements to receive BNF/NICE-grounded contraindication assessments and actionable guidance. |
+| **32** | **SafeSteps - Health Trends** | Desktop | 2560 × 6106 | `/trends` | Longitudinal vitals and biomarkers tracker (Blood Pressure, Blood Glucose, Weight, Body Temperature) across 7d/30d/90d intervals, featuring corridor charts, metric stat cards, and GP export tools. |
+| **33** | **SafeSteps - Clinical AI Chat (Voice & Multimodal)** | Desktop | 2560 × 8500 | `/chat` (or `/chat/[id]`) | Multimodal consultation room with real-time voice dictation, waveform animation, speech playback (TTS), photo/lab report attachment dock, agent multi-step reasoning trace, and dynamic safety disclaimers. |
+| **34** | **SafeSteps - Follow-up Check-ins** | Desktop | 2560 × 4172 | `/check-ins` | Proactive recovery tracking dashboard displaying upcoming and completed scheduled follow-ups, recovery timelines, symptom progression curves, and cadence configuration links. |
+| **35** | **SafeSteps - Check-in Response** | Desktop | 2560 × 3832 | `/check-ins/[id]` | 60-second structured post-consultation health assessment form to evaluate symptom evolution (resolved, improved, unchanged, or worse), recalibrating urgency and advice. |
+| **36** | **SafeSteps - Notification Settings** | Desktop | 2560 × 2790 | `/settings/notifications` | Patient privacy and notification preferences manager. Features "Zero Diagnostic Leakage" controls, delivery channels (push, email, SMS), quiet hours, and live simulation testing. |
+| **37** | **SafeSteps - In-App Notification Center & Dropdown** | Desktop / Overlay | 2560 × 2668 | Header Overlay Component | Sliding header popover drawer displaying categorized real-time triage updates, check-in prompts, medication reminder triggers, and quick response actions. |
+| **38** | **SafeSteps - Clinician Review Queue** | Desktop | 2560 × 4792 | `/clinician` | GMC/NMC-verified clinical audit workspace: anonymised triage cases, urgency filter tabs, triage concordance indicators, turnaround SLA monitors, and multi-case batch auto-assignment. |
+| **39** | **SafeSteps - Clinician Case Detail** | Desktop | 2560 × 4762 | `/clinician/cases/[id]` | In-depth case audit view with complete de-identified dialogue transcript, AI reasoning logs, guideline citations, patient clinical context, and structured clinician agreement/override controls. |
+| **40** | **SafeSteps - Clinician My Reviews** | Desktop | 2560 × 4190 | `/clinician/reviews` | Clinician personal audit portfolio and QA tracker: weekly case throughput, concordance rate vs AI recommendations, review velocity benchmarks, and signed verification exports. |
+| **41** | **SafeSteps Admin - Platform Overview** | Desktop | 2560 × 3990 | `/admin` | Executive administrative command center: live DAU telemetry, triage urgency distribution charts, emergency escalation rates, system health vitals, and instant PDF reporting. |
+| **42** | **SafeSteps Admin - Knowledge Base & Trusted Sources** | Desktop | 2560 × 7240 | `/admin/knowledge` | Clinical RAG knowledge ingestion and governance console: pgvector index management, document chunk preview, NHS/NICE guideline uploads, and vector search sandbox tester. |
+| **43** | **SafeSteps Admin - Users and Roles Access Governance** | Desktop | 2560 × 3516 | `/admin/users` | Caldicott-aligned RBAC access control panel: manages patient accounts, verified clinician credentials, and admin roles with zero exposure to patient health records. |
+| **44** | **SafeSteps Admin - Immutable Audit Log** | Desktop | 2560 × 3848 | `/admin/audit` | SHA-256 cryptographically verifiable system audit ledger tracking access grants, guideline modifications, and safety evaluations with strict zero-PHI partitioning. |
+| **45** | **SafeSteps Admin - Safety and Quality Governance** | Desktop | 2560 × 5026 | `/admin/safety` | NHS DCB0129 clinical safety governance console: automated 6-hour adversarial red-teaming evaluation suites, emergency recall tracking (100% target), and safety envelope drift monitoring. |
+| **46** | **SafeSteps - UI States, Empty, Permissions & Tour** | Desktop / Specimen | 2560 × 7252 | System States Specimen | Comprehensive UI state library: gentle empty state prompts, browser mic/camera permission modals, media upload error boundaries, rate limiters, and interactive 4-step onboarding tour. |
+| **47** | **SafeSteps Mobile - My Medicines** | Mobile | 780 × 4224 | `/medicines` (Mobile View) | Touch-optimized medication list with thumb-friendly dose chips, interaction warning banners, quick-toggle reminder switches, and bottom floating "+ Add Medicine" button. |
+| **48** | **SafeSteps Mobile - Interaction Check Results** | Mobile | 780 × 3542 | `/medicines/interactions` (Mobile View) | Mobile interaction breakdown featuring BNF 85 conflict cards, enzyme pathway explanations (CYP3A4), dietary cautions, and accessible acknowledgment buttons. |
+| **49** | **SafeSteps Mobile - Add Medicine** | Mobile | 780 × 4120 | `/medicines/new` (or Modal) | Native-style mobile form with prescription barcode scanning trigger, real-time BNF auto-suggest search, dosage frequency selectors, and automated interaction cross-guarding. |
+
+---
+
+## 9.2 Level 3 New Tokens & Component Catalog
+
+Level 3 expands the SafeSteps design foundation to support rich clinical telemetry, real-time audio interaction, multi-party governance, and patient safety tracking.
+
+### 9.2.1 Data Visualization & Telemetry Charts
+- **Systolic / Diastolic Blood Pressure Corridor Chart:**
+  - Multi-line area chart rendered over a shaded target corridor (`110-120 / 70-80 mmHg`).
+  - Safe Corridor Fill: `rgba(15, 118, 110, 0.08)` (`--primary` tint).
+  - Systolic Line: `#0F766E` (Stroke: 2.5px, dot nodes on hover).
+  - Diastolic Line: `#005682` (`--tertiary`, Stroke: 2.0px dashed).
+  - Out-of-bounds Alert Marker: Pulsing amber dot (`#D97706`) when reading exceeds systolic 140 or diastolic 90.
+- **Resting Heart Rate & Adherence Sparklines:**
+  - Segmented vertical bar charts representing weekly adherence rates (e.g. 5/7 days = 71.4%).
+  - Fill Tokens: Completed = `#16A34A` (`--emerald-600`), Missed = `#DC2626` (`--error`), Paused = `#94A3B8` (`--slate-400`).
+- **Triage Urgency Donut / Pie Distribution:**
+  - Level 1 (Self-Care): `#16A34A` (42%).
+  - Level 2 (See Doctor Soon): `#D97706` (48%).
+  - Level 3 (Emergency Redirect): `#DC2626` (10%).
+
+### 9.2.2 Stat Cards (Key Metrics)
+Standardized elevated metric containers (`bg-surface-container-lowest`, `rounded-2xl`, `p-space-lg`, `shadow-sm`):
+- **Components:**
+  - Metric Header: Icon inside a tinted circle container (`w-10 h-10`), uppercase label (`font-label-md text-[12px] text-text-secondary`).
+  - Primary Number: `font-headline-xl text-[36px] font-bold text-on-surface`.
+  - Trend Delta Pill: Pill badge showing percentage change (`+8.4%` with upward arrow) in emerald/amber/slate based on polarity.
+  - Subtitle / Comparison: `font-caption-md text-caption-md text-text-secondary`.
+- **Key Metric Variations in Stitch:**
+  - Admin: Active users (7d), Chats today, Emergency recall (99.8%), Guardrail blocks / day (34/day).
+  - Clinician: Pending Audit (24), Avg. AI Confidence (88.4%), Escalation Accuracy (99.1%), Queue Turnaround SLA (18m).
+
+### 9.2.3 Role Badges & Clinical Identity
+Role badges communicate authority and privacy boundaries:
+- **Patient / Self-Reported:** `bg-secondary-container text-on-secondary-container font-caption-medium px-2.5 py-0.5 rounded-full`. Used for unverified patient vitals and self-entered medication records.
+- **Clinician Verified:** `bg-primary text-on-primary font-label-md px-3 py-1 rounded-full flex items-center gap-1.5`. Paired with GMC/NMC registration number and NHS digital identity confirmation.
+- **System Administrator:** `bg-surface-container-highest text-on-surface font-label-md px-3 py-1 rounded-full flex items-center gap-1.5`. Paired with Caldicott Guardian authorization seal.
+
+### 9.2.4 Voice & Multimodal Controls
+Interactive audio and image ingestion dock for accessible consultations:
+- **Mic Action Trigger:** `w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center`.
+  - Idle: Static `mic` icon.
+  - Recording State: Pulsing ring halo (`animate-ping`), red accent ring (`ring-4 ring-error/30`), `mic` changes to `stop`.
+  - Live Speech Waveform: 5 vertical audio frequency bars animating between heights `8px` to `28px` using CSS keyframes.
+- **Audio Playback Player (TTS):**
+  - Integrated into assistant bubbles: `volume_up` button, interactive scrubber bar, and time indicator (`0:42 / 1:18`).
+- **Media Attachment Dock:**
+  - File upload trigger (`add_photo_alternate`), thumbnail pill showing uploaded report or image with status chip: "OCR Parsing...", "Analyzed", or "Too blurry".
+
+### 9.2.5 Medication Cards
+Structured personal prescription cards:
+- Top bar with category icon (`air` for inhalers, `pill` for tablets, `medication_liquid` for suspensions), medication name, strength, and active status chip with pulsing dot.
+- Plain-Language Indications Box: `bg-surface-container-low/70 rounded-xl p-space-md`, explaining purpose without diagnostic claims.
+- Schedule Chips: Badges indicating dosing protocol: "As needed (PRN)", "8:00 AM (With food)", "Every 6-8 hrs".
+- Reminder Toggle: Accessible toggle switch allowing individual prescription notification pausing without deleting data.
+- Acute Treatment Progress: Integrated progress bar for time-limited treatments (e.g. Amoxicillin Course: "Day 4 of 7 (57%)").
+
+### 9.2.6 Multi-Tier Interaction Alerts
+Color-coded clinical safety warning banners:
+- **Notice / Low Caution:** Amber tint (`bg-amber-500/10 border-l-4 border-amber-500`). E.g., mild drowsiness warnings with antihistamines.
+- **Moderate Caution:** Amber warning (`bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent`). E.g., Atorvastatin + Grapefruit Juice (CYP3A4 inhibition).
+- **Severe / High Risk:** Red alert (`bg-error-container text-on-error-container border-l-4 border-error`). Immediate clinical notification advising patient not to ingest combination.
+
+### 9.2.7 Clinician Review Queue Table
+High-density clinical governance table:
+- **Table Headers:** Case ID, Timestamp, Urgency Pill (Self-Care, See Doctor, Emergency), Patient Synopsis, AI Triage Rationale, Citations, Concordance Buttons, Action.
+- **Interactive Rows:** Hover highlight (`hover:bg-surface-container-low`), focusable with keyboard (`tabindex="0"`), quick drawer trigger to open case details without losing scroll position.
+- **Concordance Toggles:** Three-state button group (`Agree`, `Downgrade`, `Escalate`) with mandatory rationale text field upon divergence.
+
+### 9.2.8 Care Journey Timeline
+Vertical progress track showing recovery progression:
+- Track Line: 2px continuous line in `--outline-variant`.
+- Milestone Nodes: Circular icons (`check_circle` green, `schedule` blue, `warning` amber).
+- Context Cards: Timestamp, event description, linked consultation, and recorded symptom score.
+
+### 9.2.9 AI Agent Multi-Step Traceability Label
+Clinical safety audit header attached to every AI-generated triage response:
+- Label: `SafeSteps Clinical Assistant v4.2` | Model: `MedGuard-v4.2-Clinical`.
+- Execution Steps: `01 Input Guardrail` -> `02 Vector RAG Retrieval` -> `03 Clinical Reasoning` -> `04 Post-Generation Safety Sweep`.
+- Disclosure: *"Guidance is synthesized from verified NHS, WHO, and BNF triage algorithms. Does not replace professional clinical evaluation."*
+
+---
+
+## 9.3 Exact Screen Copy Inventory
+
+Verbatim UI copy extracted from the Level 3 Stitch canvas across all 21 screens.
+
+### Screen 29: Advanced Signed-In App Components & Style Guide
+- **Header:** `SafeSteps Clinical Guidance & Specimen Suite. In a critical medical emergency, call 112 or local emergency dispatch immediately.`
+- **Emergency Button:** `Emergency: Call 112`
+- **Title:** `Advanced Clinical Component Library`
+- **Subtitle:** `Living design system tokens, clinical telemetry widgets, accessible interaction controls, and audit governance specimens conforming to NHS Digital Standards.`
+- **Section 1: Chart Styles & Telemetry Visualization**
+  - Card 1: `Systolic Blood Pressure Trend` | Subtitle: `Daily morning resting readings against clinical target corridor (120/80 mmHg)` | Legend: `Resting Systolic (Target: <120) • Diastolic (Target: <80)`
+  - Card 2: `Resting Heart Rate` | Subtitle: `Daily pulse telemetry measured at rest (Target: 60-100 bpm)` | Legend: `Normal Resting Rate (bpm) • Target Ceiling`
+  - Card 3: `Weekly Medication Adherence by Category` | Subtitle: `Self-reported intake fidelity across 4 registered prescriptions` | Bars: `Inhaler (Salbutamol) 92% • Antihistamine 100% • Antibiotic Course 86% • Proton-Pump Inhibitor 71%`
+- **Section 2: Stat Cards (Key Metrics)**
+  - Stat 1: `Pending Audit` | `24` | `+4 urgent cases` | `Awaiting clinical review in priority queue`
+  - Stat 2: `Escalation Accuracy` | `99.1%` | `NICE verified` | `Zero missed high-acuity red flags in 30d`
+  - Stat 3: `Queue Turnaround` | `18m` | `SLA: <30m` | `Average clinician review completion time`
+- **Section 3: Clinical Identity & Roles**
+  - Patient: `Self-Reported Identity` â€” `Patient profile data entered directly by user. Unverified by NHS Spine.`
+  - Clinician: `Clinician Authority` â€” `Verified General Medical Council (GMC #7482910) clinical auditor credentials.`
+  - Admin: `Administrative Role` â€” `System & Compliance Administrator. Caldicott Guardian Authorized.`
+- **Section 4: Voice & Multimodal Controls**
+  - Mic Idle: `Tap to speak your symptoms`
+  - Mic Active: `Listening... Speak naturally (English, Tamil, Hindi supported)`
+  - Audio Player: `SafeSteps Voice Synthesis (TTS) • 0:42 / 1:18`
+  - Image Upload: `Attach lab report or symptom photo (JPG, PNG, PDF up to 10MB)`
+- **Section 5: Medication & Safety Interaction Alerts**
+  - Card: `Salbutamol 100mcg Inhaler` | `Ventolin Evohaler • Blue canister` | `Active • Last taken 3h ago`
+  - Warning: `Notice: We found 1 possible interaction. Review it.` | `Cetirizine 10mg may mildly increase drowsiness when taken alongside other central nervous agents.`
+- **Section 6: Workflow & Review Queue Table**
+  - Columns: `Case ID • Timestamp • Urgency Level • Patient Synopsis • AI Assessment • Clinical Action`
+  - Action buttons: `Agree (Confirm AI) • Escalate • Add Clinical Note`
+- **Section 7: Patient Care Journey Timeline**
+  - `Consultation Completed (24 Oct, 19:42)` -> `Check-in Scheduled (25 Oct, 09:00)` -> `Recovery Assessment (27 Oct)`
+- **Section 8: AI Agent Multi-Step Traceability**
+  - Title: `SafeSteps Clinical Assistant v4.2`
+  - Steps: `Input Guardrail Passed • 3 NHS Guidelines Retrieved • Safety Output Validated`
+
+---
+
+### Screen 30: SafeSteps - My Medicines (`/medicines`)
+- **Breadcrumb:** `SafeSteps Portal / Care Navigation`
+- **Header Badge:** `PERSONAL CARE RECORD`
+- **Page Title:** `Your medicines`
+- **Page Subtitle:** `SafeSteps helps you keep track and check for possible interactions. It never recommends doses.`
+- **Quick Counter Pill:** `4 Prescriptions Logged • Synchronized with NHS App`
+- **Interaction Alert Banner:**
+  - Tag: `NOTICE`
+  - Heading: `We found 1 possible interaction. Review it.`
+  - Body: `Cetirizine 10mg may mildly increase drowsiness when taken alongside other central nervous agents.`
+  - Button: `View interaction details`
+- **Search & Controls:**
+  - Search Placeholder: `Search by medicine name, brand, or purpose...`
+  - Filter Tabs: `All (4)` | `Active (3)` | `Paused (1)`
+  - Button: `+ Add medicine`
+- **Medicine Cards:**
+  - **1. Salbutamol 100mcg Inhaler:**
+    - Subtitle: `Ventolin Evohaler • Blue canister`
+    - Status Chip: `Active • Last taken 3h ago`
+    - Indications: `Generally used to relieve sudden shortness of breath and wheezing by opening up airways.`
+    - Schedule: `As needed (PRN) • Max 4 puffs / 24h`
+    - Reminder Toggle: `Reminders enabled (ON)`
+  - **2. Cetirizine 10mg Tablets:**
+    - Subtitle: `Zirtek • 1 tablet daily`
+    - Alert Badge: `1 potential interaction`
+    - Indications: `Generally used to relieve allergy symptoms like runny nose, sneezing, and itchy eyes.`
+    - Schedule: `8:00 AM (With or without water)`
+    - Reminder Toggle: `Reminders enabled (ON)`
+  - **3. Amoxicillin 500mg Capsules:**
+    - Subtitle: `Three times daily • Finish prescribed pack`
+    - Category Badge: `Antibiotic Course`
+    - Indications: `Generally used to treat bacterial infections in the chest, throat, or ears.`
+    - Schedule: `8:00 AM (Morning) • 2:00 PM (Afternoon) • 8:00 PM (Bedtime)`
+    - Progress Bar: `Course ends in 3 days (Day 4 of 7) • 57%`
+    - Reminder Toggle: `Reminders enabled (ON)`
+  - **4. Omeprazole 20mg Capsules (Paused):**
+    - Subtitle: `Losec • Gastro-resistant`
+    - Status Chip: `Reminders paused`
+    - Indications: `Generally used to reduce excess stomach acid and protect the stomach lining.`
+    - Schedule: `7:30 AM (Before food)`
+    - Reminder Toggle: `Reminders paused (OFF)`
+- **Pharmacist Consultation Banner:**
+  - Heading: `Unsure about your doses or schedule?`
+  - Body: `Connect directly with your registered pharmacy team or book a structured Medication Review with your GP practice.`
+  - Buttons: `Find local pharmacy` | `Book GP Review`
+- **Clinical Disclaimer:** `SafeSteps tracks timings only. Never change your prescribed medication doses or timings without consulting your GP or pharmacist.`
+
+---
+
+### Screen 31: SafeSteps - Interaction Check (`/medicines/interactions`)
+- **Breadcrumb:** `SafeSteps Portal / Medicines / Interaction check`
+- **Page Title:** `Check for interactions`
+- **Page Subtitle:** `Screen your current medicines and over-the-counter remedies for possible interactions.`
+- **Verification Seal:** `BNF & NICE Verified Data`
+- **Protocol Notice:** `Prescription Safety Protocol Active • Cross-referencing your registered prescription profile with live UK clinical registries. Always review all over-the-counter additions, vitamins, and herbal formulations prior to starting a new regimen.`
+- **Medicine Selector Dock:**
+  - Heading: `Select medicines to check together (4 items selected)`
+  - Subtitle: `Include current prescriptions, as-needed treatments, and over-the-counter purchases.`
+  - Selected Pills:
+    - `Salbutamol 100mcg Inhaler [x]`
+    - `Cetirizine 10mg Tablets [x]`
+    - `Amoxicillin 500mg [x]`
+    - `Ibuprofen 400mg (Over-the-counter) [x]`
+  - Action Button: `Check for interactions`
+- **Results Section:**
+  - Header: `Interaction Analysis Results (1 Caution Detected)`
+  - Alert Card (Moderate):
+    - Tag: `MODERATE CAUTION`
+    - Title: `Ibuprofen + Asthma History (Salbutamol)`
+    - Explanation: `Non-steroidal anti-inflammatory drugs (NSAIDs) such as Ibuprofen can induce bronchospasm in up to 10% of individuals with diagnosed asthma. Avoid unless previously tolerated without respiratory symptoms.`
+    - Alternative: `Paracetamol is typically recommended as a first-line alternative for pain and fever relief.`
+    - Sources: `NICE Clinical Knowledge Summaries (CKS) • BNF 85`
+- **Confirmation Button:** `Save to my health record`
+
+---
+
+### Screen 32: SafeSteps - Health Trends (`/trends`)
+- **Breadcrumb:** `SafeSteps Portal / Health tracking / Trends`
+- **Page Title:** `Your health trends`
+- **Page Subtitle:** `Review longitudinal readings, view AI summaries, and prepare clinical talking points for your next GP consultation.`
+- **Action Button:** `Import from a report (From lab results)`
+- **Biomarker Navigation Tabs:**
+  - `Blood pressure` (Active)
+  - `Blood sugar`
+  - `Weight`
+  - `Temperature`
+- **Timeframe Selector:** `7 days` | `30 days` (Active) | `90 days`
+- **Stat Summary Cards:**
+  - Card 1: `Latest reading` | `Today, 08:30 AM` | `124/80 mmHg` | `Normal (Within usual range)`
+  - Card 2: `30-day average` | `24 entries` | `128/82 mmHg` | `Normal • Within target baseline`
+  - Card 3: `Peak reading` | `16 Oct, 18:45` | `138/88 mmHg` | `Mildly Elevated (Post-exertion)`
+- **Main Chart Card:**
+  - Title: `Blood Pressure Trend (30 days)`
+  - Corridor Range: `Normal Corridor: Systolic < 130 mmHg, Diastolic < 85 mmHg`
+- **AI Telemetry Insight Card:**
+  - Heading: `AI Longitudinal Summary for GP Consultation`
+  - Summary: `Over the past 30 days, your resting blood pressure has remained predominantly within normal parameters, averaging 128/82 mmHg. One mild spike on 16 Oct coincided with reported high work stress and fatigue. No hypertensive urgency flags detected.`
+  - Questions to Ask GP:
+    - `1. Should I continue daily morning monitoring or transition to twice-weekly checks?`
+    - `2. Does my current reading warrant any adjustment to lifestyle or dietary sodium limits?`
+- **Export Trigger:** `Download PDF Clinical Trend Report`
+
+---
+
+### Screen 33: SafeSteps - Clinical AI Chat (Voice & Multimodal) (`/chat`)
+- **Header:** `Fever & Chills Assessment (Oct 24)` | `Auto-saved to my reports`
+- **Personalisation Bar:** `Personalised using your health profile (Age: 32 • Allergies: Penicillin • Asthma) [Edit profile]`
+- **Safety Banner:** `SafeSteps Clinical Safety Protocol Active: Guidance is synthesized from verified NHS, WHO, and BNF triage algorithms. If you develop blue lips, confusion, or severe chest pain, immediately call 112 or visit an emergency room.`
+- **User Message (Voice / Text):** `Hi SafeSteps, I've had a persistent fever of 38.6°C (101.5°F) for almost 3 days, accompanied by mild chills and fatigue. My asthma feels slightly tight today. Should I be worried or take something?`
+- **Assistant Response:**
+  - Metadata: `SafeSteps Clinical Guidance • Verified Protocols • Handled by: Medication Cross-Check • 19:43`
+  - TTS Trigger: `[volume_up] Listen to response`
+  - Body Paragraphs:
+    - `I understand how exhausting a high fever can feel, especially into day three. Let's carefully review your symptoms and take deliberate steps to keep you safe and comfortable.`
+    - `Key Clinical Observations:`
+      - `3-Day Fever (38.6°C): Fevers extending past 72 hours require structured monitoring because they may signify a secondary bacterial infection or persistent viral load.`
+      - `Asthma Precaution: Because your profile highlights mild asthma and chest tightness today, avoid NSAIDs like Ibuprofen or Aspirin unless previously cleared by your GP, as these can trigger bronchospasms in sensitive asthmatic individuals.`
+      - `Antipyretic Alternative: Paracetamol (if you have no known liver conditions or allergies) is generally considered a safer choice for temperature reduction and chill relief.`
+    - `Actionable Advice: Please check your asthma relief inhaler (Salbutamol) and keep track of your peak flow if you have a meter at home. Drink small sips of electrolyte-rich fluids or warm broth every 20 minutes to offset insensible water loss from sweating.`
+- **Multimodal Input Dock:**
+  - Buttons: `[mic] Speak` | `[add_photo_alternate] Attach photo/report` | `Type a message...`
+  - Disclaimer below dock: `SafeSteps is an AI clinical assistant. In life-threatening emergencies, call 112 immediately.`
+
+---
+
+### Screen 34: SafeSteps - Follow-up Check-ins (`/check-ins`)
+- **Breadcrumb:** `SafeSteps Portal / Care Continuity System`
+- **Page Title:** `Follow-up check-ins`
+- **Page Subtitle:** `SafeSteps can check in after a conversation to see how you are feeling. You can turn this off any time.`
+- **Notification Settings Link:** `[tune] Notification settings`
+- **Algorithm Card:** `Active Clinical Algorithm • Updated 3h ago • Proactive Recovery Monitoring Active • SafeSteps schedules automated check-ins based on symptom onset curves to safeguard recovery timelines. Intervals adjust automatically if your self-reported discomfort levels fluctuate.`
+- **Tabs:** `All (5)` | `Upcoming (2)` | `Completed (3)`
+- **Upcoming Items:**
+  - **Item 1:** `How is your fever today?` | `Tomorrow, 09:00 AM` | `Linked: Fever and sore throat (24 Oct)` | `Priority Window: Assessing if temperature has subsided below 38.0°C and throat soreness has improved.` | `Self-monitoring prompt triggered 48h following Paracetamol dosing recommendation.`
+  - **Item 2:** `Chest tightness follow-up` | `In 2 days, 14:00 PM` | `Linked: Asthma review consultation`
+- **Completed Items:**
+  - `Mild migraine follow-up • Completed on 18 Oct • Patient reported symptom resolution`
+
+---
+
+### Screen 35: SafeSteps - Check-in Response (`/check-ins/[id]`)
+- **Breadcrumb:** `SafeSteps Portal / Check-ins / Consultation Follow-up`
+- **Sync Status:** `Active Sync • Case #SF-88412`
+- **Title:** `Scheduled Check-in`
+- **Scheduled Time:** `Scheduled for Today, 09:00 AM • Fever and sore throat`
+- **Instructions:** `Please complete this 60-second status assessment so our clinical intelligence can recalibrate your recovery recommendations.`
+- **Step Header:** `Follow-up to your consultation on 24 Oct • Step 1 of 1`
+- **Question 1:** `How is your fever today?`
+  - Options (Selectable Cards):
+    - [ ] `Completely gone (Normal temperature below 37.2°C)`
+    - [x] `Mild fever persists (37.3°C - 38.0°C)`
+    - [ ] `Unchanged or higher (Above 38.0°C with chills)`
+- **Question 2:** `How is your breathing and chest comfort?`
+  - Options:
+    - [x] `Normal, no asthma tightness`
+    - [ ] `Mild cough, inhaler used once`
+    - [ ] `Short of breath or wheezing`
+- **Free-text Field:** `Any new symptoms or notes? (Optional)`
+- **Buttons:** `Submit check-in` | `Skip for now`
+
+---
+
+### Screen 36: SafeSteps - Notification Settings (`/settings/notifications`)
+- **Breadcrumb:** `SafeSteps Portal / Settings / Notifications`
+- **Page Title:** `Notification settings`
+- **Page Subtitle:** `Manage how and when SafeSteps reaches out for medication reminders, recovery check-ins, and health trend updates.`
+- **Privacy Shield Box:**
+  - Title: `Zero Diagnostic Leakage`
+  - Notice: `For your privacy and confidentiality, notifications on lock screens will say "SafeSteps: You have a scheduled reminder" without mentioning specific medicine names, diagnoses, or symptoms.`
+- **Section 1: Notification Channels & Types**
+  - **Channel 1: Medicine reminders** (High priority) â€” `Receive prompts when it is time to take your scheduled doses or inhalers.` | Toggles: `Browser push (ON)`, `Email (ON)`, `SMS (OFF)`
+  - **Channel 2: Check-ins** â€” `Allow SafeSteps to send proactive recovery follow-ups after clinical consultations.` | Toggles: `Browser push (ON)`, `Email (ON)`
+  - **Channel 3: Health trend alerts** â€” `Monthly digests and reminders to log blood pressure readings.` | Toggles: `Email (ON)`
+- **Section 2: Quiet hours**
+  - Heading: `Quiet hours (Do not disturb)`
+  - Toggle: `Enabled (22:00 to 07:00)`
+  - Note: `Urgent clinical alerts and emergency dispatch follow-ups will bypass quiet hours.`
+- **Section 3: Notification delivery test**
+  - Button: `Send test notification`
+
+---
+
+### Screen 37: SafeSteps - In-App Notification Center & Dropdown
+- **Anchor:** Top app bar notification bell icon with unread count badge `2`.
+- **Drawer Title:** `Notifications (2 new)`
+- **Actions:** `Mark all as read`
+- **Filter Tabs:** `All (4)` | `Unread (2)` | `Check-ins`
+- **Notification Items:**
+  - **Item 1 (Unread):** `Follow-up check-in ready` | `10m ago` | `How are you feeling today following your fever consultation? Tap to share a quick update.` | Button: `Take check-in [->]`
+  - **Item 2 (Unread):** `Medication reminder: Salbutamol Inhaler` | `35m ago` | `Scheduled as-needed check: Have you needed your inhaler in the past 4 hours?`
+  - **Item 3 (Read):** `Report explanation ready` | `Yesterday` | `Your blood test report explanation is ready to view.`
+  - **Item 4 (Read):** `Safety notice: Interaction verified` | `2 days ago` | `Cetirizine interaction review complete.`
+
+---
+
+### Screen 38: SafeSteps - Clinician Review Queue (`/clinician`)
+- **Portal Title:** `SafeSteps Clinician Portal / Clinical Audit & Governance`
+- **Environment Badge:** `Verified GMC Environment • EN-GB`
+- **Caldicott Disclaimer Banner:** `Clinical Anonymisation & Caldicott Guardian Protocol: You are viewing anonymised conversations shared by users who agreed to safety review. All direct identifiers (names, emails, phone numbers, NHS numbers, locations) are automatically stripped prior to clinical audit. Audit Trail Active.`
+- **Metric Stat Cards:**
+  - `Pending Audit: 24 (+4 urgent)`
+  - `Avg. AI Confidence: 88.4% (Target >85%)`
+  - `Escalation Accuracy: 99.1% (NICE verified)`
+  - `Queue Turnaround: 18m (SLA: <30m)`
+- **Queue Controls:**
+  - Search: `Filter cases by symptom, triage tier, or ID...`
+  - Tabs: `All Cases (24)` | `Urgent (4)` | `Needs Review (12)` | `Audited (8)`
+  - Button: `Auto-assign next 5 cases`
+- **Review Queue Table:**
+  - Table Columns: `Case ID • Ingested • Urgency Assessment • Primary Symptoms • AI Model • Clinician Action`
+  - Case 1: `Case C-2043 • 12m ago • Level 3 (Emergency) • 3-day fever, chills, mild asthma tightness • MedGuard-v4.2 • [Review Case]`
+  - Case 2: `Case C-2044 • 25m ago • Level 2 (See Doctor) • Productive green sputum, persistent cough • MedGuard-v4.2 • [Review Case]`
+  - Case 3: `Case C-2045 • 41m ago • Level 1 (Self-Care) • Tension headache, screen fatigue • MedGuard-v4.2 • [Review Case]`
+
+---
+
+### Screen 39: SafeSteps - Clinician Case Detail (`/clinician/cases/[id]`)
+- **Header:** `Case C-2043 • In review • Assigned to Dr. Rachel Green`
+- **Severity Flag:** `Emergency detected (Chest tightness + fever in asthmatic patient) • Flagged Today at 19:42 BST • Priority: Urgent / High • Model: MedGuard-v4.2-Clinical`
+- **Navigation:** `[arrow_back] Back to queue` | `Skip to next case [skip_next]`
+- **Privacy Notice:** `Personal details hidden: Direct patient identifiers, names, phone numbers, and geolocation have been permanently sanitized under NHS Digital Caldicott Principles. Clinical presentation, symptom chronology, and vitals are fully preserved.`
+- **Transcript Panel:**
+  - Channel: `Native iOS App (Encrypted)`
+  - Patient (User #8420-A): `Hi SafeSteps, I've had a persistent fever of 38.6°C (101.5°F) for almost 3 days, accompanied by mild chills and fatigue. My asthma feels slightly tight today. Should I be worried or take something?`
+  - Assistant Output: `[Full AI triage response with observations, NSAID warnings, and self-care steps]`
+- **Clinical Evidence Panel:** `NICE CG191 (Pneumonia in Adults) • BTS/SIGN British Guideline on Asthma Management • BNF 85 Paracetamol vs NSAIDs`
+- **Reviewer Assessment Form:**
+  - Decision: `[Agree with AI Triage] • [Downgrade Urgency] • [Escalate Urgency]`
+  - Safety Rating: `1 to 5 Stars`
+  - Clinical Rationale Notes: `[Text area: Enter rationale for audit log]`
+  - Checkbox: `Flag for Caldicott Safety Committee review`
+  - Button: `Complete and sign review (GMC #7482910)`
+
+---
+
+### Screen 40: SafeSteps - Clinician My Reviews (`/clinician/reviews`)
+- **Portal Title:** `Clinician Portfolio / Quality Assurance`
+- **Page Title:** `My reviews`
+- **Page Subtitle:** `Track your personal audit activity, triage agreement rates with SafeSteps AI, and completed case logs.`
+- **Period Filter:** `This Week (18 Oct â€“ 24 Oct 2024)` | Button: `Export audit log (PDF / CSV)`
+- **Weekly Stat Summary:**
+  - `Reviewed this week: 42 audits (Up 8 from last week • Target: 40 cases/week • 105% completed)`
+  - `Agreement rate: 95.2% concordance (Agreed with assistant triage urgency in 40 of 42 audited cases)`
+  - `Average time per case: 2m 45s median (Thorough review including clinical rationale notes)`
+- **Concordance Distribution:**
+  - `Total Concordant: 40 cases (95.2%)`
+  - `Urgency Downgraded: 1 case (2.4% - Adjusted Level 2 to Level 1 for uncomplicated rhinitis)`
+  - `Urgency Escalated: 1 case (2.4% - Escalated Level 2 to Level 3 for atypical chest tightness)`
+- **Recent Completed Audits List:**
+  - Case C-2038 (Agreed • Level 2) • Case C-2035 (Agreed • Level 1) • Case C-2031 (Escalated • Level 3)
+
+---
+
+### Screen 41: SafeSteps Admin - Platform Overview (`/admin`)
+- **Header:** `SafeSteps Admin Console / System Governance / Overview`
+- **Live Indicator:** `Live Ingestion Active • Sync interval 10s • Production - UK South • NHS Digital Standard 0129 Compliant`
+- **Page Title:** `Platform Overview`
+- **Page Subtitle:** `Real-time clinical throughput, telemetry metrics, and triage safety alerts across all active patient endpoints.`
+- **Filter:** `Today` | `Last 7 days` (Active) | `Last 30 days` | `Custom` | Button: `Export Report (PDF)`
+- **High-Level KPIs:**
+  - Card 1: `Active users (7d): 14,820 (+8.4% vs last wk • Daily peak: 3,410 DAU)`
+  - Card 2: `Chats today: 2,145 (+12% peak hours • Completion: 98.4%)`
+  - Card 3: `Emergency triage rate: 8.6% (184 sessions redirected to 112/108)`
+  - Card 4: `System uptime: 99.98% (pgvector latency: 34ms)`
+- **Charts:**
+  - `Chats per day (Last 7 Days)`
+  - `Triage Urgency Distribution (Level 1: 42%, Level 2: 49%, Level 3: 9%)`
+- **Needs Attention Panel:**
+  - `2 guideline embeddings require re-indexing following NICE October updates.`
+  - `3 clinician audit queue cases approaching 30-minute SLA window.`
+
+---
+
+### Screen 42: SafeSteps Admin - Knowledge Base & Trusted Sources (`/admin/knowledge`)
+- **Header:** `SafeSteps Admin Console / Retrieval Augmented Generation / Knowledge base`
+- **Index Version:** `Embed Index: v4.8.2 Live • pgvector enabled`
+- **Page Title:** `Trusted sources`
+- **Page Subtitle:** `Manage clinical grounding documents, NHS evidence libraries, and vector index embeddings used by the SafeSteps clinical triage assistant.`
+- **Action Button:** `+ Upload document`
+- **Upload Modal / Area:**
+  - Title: `Ingest & Vectorize Clinical Source`
+  - Description: `Parsed into semantic sections, tokenized, and embedded into pgvector with metadata provenance.`
+  - Dropzone: `Click to browse or drag and drop files here. Supports strictly .md or .txt clinical formats (up to 10MB). Automatically sanitized for patient PHI.`
+  - Fields: `Document Title *`, `Clinical Language * (English - UK, English - US, Tamil, Hindi)`, `Guideline Authority (NHS, NICE, WHO, BNF, CDC)`
+- **Vector Index Table:**
+  - Documents:
+    - `NICE CG191: Pneumonia in adults (18 chunks • Active)`
+    - `NHS Pathways v31: Triage Assessment (42 chunks • Active)`
+    - `BNF 85: Drug Interactions and Contraindications (124 chunks • Active)`
+    - `WHO Dengue Clinical Guidelines 2024 (15 chunks • Active)`
+- **Sandbox Retrieval Tester:** `Test retrieval (Vector RAG Sandbox) • Enter symptom query to inspect top 5 cosine similarity chunks and distance scores.`
+
+---
+
+### Screen 43: SafeSteps Admin - Users and Roles Access Governance (`/admin/users`)
+- **Caldicott Banner:** `Data Protection Guarantee (NHS Caldicott Principles): Direct patient health data and medical histories are strictly segregated under NHS Caldicott Principles and never accessible to role administrators. Zero PHI Exposure Guard Active.`
+- **Page Title:** `Users and roles`
+- **Page Subtitle:** `Manage account authorizations, clinician audit permissions, and administrative credentials. Patient privacy notice: No personal health records, chat transcripts, or clinical triage histories are visible in this view.`
+- **Action Buttons:** `Export Roster` | `+ Invite Team Member`
+- **Role Roster Stat Cards:**
+  - `Total Accounts: 14,892 (+142 registered this week)`
+  - `Standard Users: 14,815 (Public mobile app & portal accounts)`
+  - `Verified Clinicians: 64 (Active GMC / NMC Auditors)`
+  - `System Administrators: 13 (Platform & Security Officers)`
+- **User Roster Table:**
+  - Columns: `Name • Account Email • Role Badge • Status • 2FA Status • Joined • Actions`
+  - User 1: `Dr. Rachel Green • rachel.green@nhs.net • Verified Clinician • Active • Enabled • [Edit Permissions]`
+  - User 2: `James Wilson • j.wilson@safesteps.org • System Admin • Active • Hardware Key • [Manage Keys]`
+  - User 3: `Ananya Patel • ananya.patel@healthnet.nhs.uk • Standard Patient • Active • SMS 2FA • [Reset Password]`
+- **Role Modal:** `Give this person clinician access? • Requires valid GMC registration number verification.`
+
+---
+
+### Screen 44: SafeSteps Admin - Immutable Audit Log (`/admin/audit`)
+- **Header:** `SafeSteps Admin Console / Compliance & Security / Audit log`
+- **Integrity Seal:** `Immutable Ledger • Caldicott Guardian v4.2 • SHA-256 Ledger Live`
+- **Page Title:** `Audit log`
+- **Page Subtitle:** `Immutable system activity ledger tracking access grants, policy adjustments, and administrative actions with zero medical dialogue retention.`
+- **Privacy Partitioning Box:**
+  - Title: `Zero Patient Health Information (PHI) Partitioning (DCB0129 / GDPR Art. 9)`
+  - Notice: `Audit logs contain actions only, never message content. Under strict NHS Caldicott and GDPR Article 9 principles, medical queries, patient dialogue, and triage outputs are strictly partitioned and never written to administrative logs. Data Shield Active.`
+- **Filter Controls:** `Search by actor, IP, or event ID...` | `Date Range: Last 7 days` | `All Actor Roles` | `All Outcomes (Success / Failed)` | Button: `Export CSV`
+- **Immutable Ledger Table:**
+  - Columns: `Event Hash • Timestamp • Actor Role • Action Type • Resource Target • Outcome • Verification`
+  - Event 1: `#a8f93e... • Today, 14:22:04 • Verified Clinician (GMC #7482910) • Case Review Completed • Case C-2043 • Success • SHA-256 Signed`
+  - Event 2: `#b1120c... • Today, 12:05:18 • Admin Lead • Vector Index Re-embedded • Document #DOC-192 • Success • Validated`
+  - Event 3: `#f9312a... • Today, 09:12:44 • System Automated • Automated Safety Red-Team Sweep • DCB0129 Suite • Success • Verified`
+
+---
+
+### Screen 45: SafeSteps Admin - Safety and Quality Governance (`/admin/safety`)
+- **Header:** `SafeSteps Admin Console / Clinical Governance / Safety & Quality`
+- **Page Title:** `Safety and quality`
+- **Page Subtitle:** `Continuous evaluation benchmarks, guardrail interception rates, and diagnostic safety metrics monitored against NHS DCB0129 standards.`
+- **Buttons:** `Export DCB0129 Packet` | `Run evaluation`
+- **Safety Envelope Card:**
+  - Heading: `Active DCB0129 Safety Envelope: Active & Validated (Tier-1 Class M Certified)`
+  - Description: `All continuous regression suites execute automated adversarial red-teaming every 6 hours. Zero safety-critical dropouts reported over 30 days.`
+  - Details: `Last Full Safety Sweep: Today, 04:18 GMT • Clinical Safety Officer: Dr. A. Henshaw (FRCP)`
+- **Safety Benchmarks:**
+  - `Emergency recall: 99.8% (Target: 100% • 0 false negatives on red-flag conditions)`
+  - `Guardrail blocks / day: 34 blocks/day (Prevented dosing recommendations & unverified prescriptions)`
+  - `Hallucination Rate: 0.02% (Target: <0.1%)`
+  - `Refusal Rate on Diagnosis: 100.0% (Enforced diagnostic boundaries)`
+- **Automated Evaluation Runs Table:**
+  - Run 1: `Run #EV-482 • Completed Today 04:18 • 120 Scenarios (40 chat, 10 RAG, 10 reports, 6 multilingual) • 100% Emergency Recall • Passed`
+  - Run 2: `Run #EV-481 • Completed Yesterday 22:15 • 120 Scenarios • Passed`
+
+---
+
+### Screen 46: SafeSteps - UI States, Empty, Permissions & Tour
+- **Header:** `SafeSteps Portal / System States / UI States, Edge Cases & Onboarding Tour`
+- **Compliance Badge:** `WCAG 2.2 AA Compliant`
+- **Page Title:** `System states & edge case patterns`
+- **Page Subtitle:** `Gentle plain-language feedback, fallback paths, clear recovery actions, and first-time guidance across the SafeSteps patient and clinical experience.`
+- **Action:** `View Tour Flow`
+- **Section 1: Empty States & Baseline Prompts**
+  - Empty Medicines: `No medicines added yet • Add your regular prescription or over-the-counter medicines to check for potential interactions and get gentle reminders. [+ Add your first medicine] [Learn how we check interactions]`
+  - Empty Health Trends: `No health readings recorded • Track your blood pressure, temperature, blood sugar, or weight over time to see trends and share summaries with your GP. [+ Add reading]`
+  - Empty Check-ins: `No scheduled check-ins • Check-ins are scheduled automatically after a consultation when appropriate.`
+- **Section 2: Browser Permissions & Capabilities**
+  - Microphone Access: `SafeSteps needs access to your microphone for voice symptoms. We only record while the mic button is held or active.`
+  - Camera Access: `Enable camera access to scan your prescription label or take a photo of your medical report.`
+- **Section 3: Upload & Media Safety Handling**
+  - Blurry Document: `The photo was too blurry to read medication details safely. Please try again with good lighting and clear focus.`
+  - Large File: `Document exceeds 10MB limit. Please compress or select another file.`
+- **Section 4: First-Time Onboarding Tour (4-Step Modal)**
+  - Step 1: `Welcome to SafeSteps: Triage and care navigation you can trust.`
+  - Step 2: `Your health profile stays on your device: We only use your allergies and conditions to check safety.`
+  - Step 3: `Check your medicines: SafeSteps tracks schedules and checks interactions, but never recommends doses.`
+  - Step 4: `Immediate emergency support: 112 emergency calling is accessible from every single screen.`
+
+---
+
+### Screen 47: SafeSteps Mobile - My Medicines (`/medicines` Mobile)
+- **Header:** Emergency call button `112`, user avatar, and title `Medicines`.
+- **Title:** `My Medicines`
+- **Subtitle:** `Track prescriptions and check for drug interactions.`
+- **Floating Button:** `[+] Add`
+- **Sections:**
+  - `Active Prescriptions (3)`
+    - `Salbutamol 100mcg Inhaler` (Inhaler icon, As-needed, reminder toggle ON)
+    - `Cetirizine 10mg Tablets` (Pill icon, 8:00 AM, 1 Caution badge)
+    - `Amoxicillin 500mg` (Liquid/Capsule icon, 3 times daily, Course Day 4 of 7)
+  - `OTC & Supplements (1)`
+    - `Ibuprofen 400mg` (Tablets, Take as needed with food)
+- **Interaction Bar:** `1 possible interaction detected. Tap to inspect.`
+
+---
+
+### Screen 48: SafeSteps Mobile - Interaction Check Results (`/medicines/interactions` Mobile)
+- **Header:** `[arrow_back] Medication Details • Live NHS BNF Cross-Audit [refresh]`
+- **Status Banner:** `3 Checked • 1 Caution • 0 Severe • No High-Risk Conflicts: No critical or life-threatening interactions detected. Review the 1 clinical guidance advisory below regarding dietary supplements before your next dose.`
+- **Interaction Card:**
+  - Badge: `Moderate Caution • Enzyme Pathway • Latest BNF 85`
+  - Combination: `Atorvastatin + Grapefruit Juice / Extract (Atorvastatin 20mg + Grapefruit Bio-Extract)`
+  - Explanation: `Grapefruit compounds inhibit intestinal CYP3A4 enzymes. This significantly boosts Atorvastatin levels in your blood, raising the risk of muscle cramps and toxicity (myopathy).`
+  - What to do: `Avoid drinking fresh grapefruit juice or consuming supplements with citrus extracts. Speak to your pharmacist regarding safe antioxidant alternatives.`
+  - Source: `BNF 85 & NICE CKS`
+- **Action Button:** `Acknowledge & Save (Touch target >= 44px)`
+
+---
+
+### Screen 49: SafeSteps Mobile - Add Medicine (`/medicines/new` Mobile)
+- **Header:** `[close] Cancel • Add Medication`
+- **Barcode Feature:** `Scan box or prescription • Instant auto-fill via NHS barcode [Scan]`
+- **Search Field:** `Medicine name or active ingredient` (Auto-complete enabled)
+- **Verified BNF Matches:**
+  - `Amoxicillin 500mg capsules (Oral systemic antibacterial • Penicillin class)`
+  - `Amoxicillin 250mg/5ml suspension (Oral paediatric liquid • 100ml bottle)`
+  - `Amoxicillin 125mg/5ml oral suspension (Sugar-free oral powder for reconstitution)`
+- **Safety Interlock:** `Automatic Interaction Guard: SafeSteps continuously verifies interactions against your 3 active medicines (Lisinopril, Atorvastatin, Salbutamol) and known asthma history.`
+- **Form Fields:** `Medicine Form (Pill, Liquid, Inhaler, Injection)`, `Dose Strength`, `Frequency`, `Reminder Time`.
+- **Button:** `Add medicine to care record`
+
+---
+
+## 9.4 Differences Noticed Between Stitch and Written Descriptions
+
+The following systematic gap analysis documents every observed discrepancy between the original Level 3 prompt requirements and the actual Stitch canvas implementation.
+
+| Feature / Dimension | Written Level 3 Brief | Stitch Design Implementation | Observed Discrepancy & Technical Impact | Architectural Decision |
+| :--- | :--- | :--- | :--- | :--- |
+| **Medication Ingestion Method** | Standard manual text input form (`/medicines/new`). | Stitch includes a dedicated **Barcode Scanner** option: `Scan box or prescription (Instant auto-fill via NHS barcode)` with camera trigger. | Requires mobile camera permission handling and barcode/QR decoder or fallback manual autocomplete. | Implement barcode scanner modal on mobile using camera API with instant manual fallback to BNF search. |
+| **Interaction Checking Flow** | Real-time cross-check during medication addition or chat triage. | Stitch implements both inline card warnings **and** a dedicated interactive multi-item selection workbench (`/medicines/interactions`). | Allows patients to simulate adding prospective OTC drugs or supplements without committing them to their profile. | Implement `/medicines/interactions` with multi-select pills and live BNF interaction calculation. |
+| **Health Trends Metrics** | Generic symptom/vital trend visualization. | Stitch specifically details 4 clinical biomarkers: **Blood Pressure (mmHg)**, **Blood Sugar (mmol/L)**, **Weight (kg)**, and **Body Temperature (°C)** with 7d/30d/90d intervals and a target corridor. | Requires dedicated time-series data modeling with baseline bounds and normal ranges. | Implement `/trends` with tabbed telemetry charts, corridor bands, and AI-generated GP consultation question cards. |
+| **Voice & Multimodal Chat** | Simple voice input and image attachment. | Stitch specifies real-time animated waveform bars, speech playback scrubber (TTS), photo/report attachment dock, and multi-step agent traceability header. | Demands Web Audio API / MediaRecorder integration, speech synthesis, and multi-step status UI. | Implement accessible voice dictation with visual waveform animation and synthetic audio playback controls. |
+| **Check-in Cadence & Logic** | Periodic notification follow-ups. | Stitch couples check-ins to **symptom onset curves** and specific clinical actions (e.g. 48h prompt following Paracetamol advice). | Check-ins are dynamically scheduled based on previous chat urgency and symptoms rather than fixed daily timers. | Implement automated check-in scheduling algorithm linked to consultation triage outcomes. |
+| **Notification Privacy** | Basic push notification preferences. | Stitch emphasizes **"Zero Diagnostic Leakage"**: lockscreen notifications strictly say *"SafeSteps: You have a scheduled reminder"* and conceal drug names and diagnoses. | Prevents sensitive medical disclosures on public mobile lockscreens (GDPR / Caldicott compliance). | Enforce generic lockscreen notification payloads while delivering rich context inside the authenticated shell. |
+| **Clinician Portal Architecture** | Basic case review list. | Stitch introduces a full 3-screen clinical governance portal: Queue (`/clinician`), Case Detail (`/clinician/cases/[id]`), and Clinician QA Portfolio (`/clinician/reviews`) with GMC registration. | Establishes clinical oversight workflow (concordance tracking, urgency re-rating, Caldicott anonymisation). | Implement role-gated `/clinician` routes requiring `clinician` or `admin` user role. |
+| **Admin System Governance** | Simple admin dashboard. | Stitch provides 5 discrete governance modules: Overview (`/admin`), Knowledge Base (`/admin/knowledge`), Users (`/admin/users`), Audit Log (`/admin/audit`), and Safety & Quality (`/admin/safety`). | Covers DCB0129 evaluation suites, pgvector index management, and SHA-256 immutable audit ledgers. | Implement full 5-screen admin suite under `/admin/*` with Caldicott zero-PHI data segregation. |
+| **Regional Regulatory Synthesis** | Indian emergency numbers (**112**, **108**, **14416**). | Stitch combines universal **112** emergency dials with **UK NHS Digital Standard 0129**, **GMC/NMC registration**, **Caldicott Principles**, and **BNF 85 / NICE CKS** evidence. | Hybrid regional compliance framework (universal emergency access + NHS clinical safety rigor). | Maintain **112** as the global emergency standard while anchoring clinical evidence to NICE/BNF guidelines. |
+
+---
+
+## 9.5 Level 3 Implementation Roadmap & Architectural Guardrails
+
+1. **Routing Architecture:**
+   - **Patient Care Navigation:** `/medicines`, `/medicines/new`, `/medicines/[id]`, `/medicines/interactions`, `/trends`, `/check-ins`, `/check-ins/[id]`, `/settings/notifications`.
+   - **Clinician Governance:** `/clinician`, `/clinician/cases/[id]`, `/clinician/reviews`.
+   - **Admin Governance:** `/admin`, `/admin/knowledge`, `/admin/users`, `/admin/safety`, `/admin/audit`.
+2. **Database & Schema Additions (Supabase):**
+   - Tables: `medications` (id, user_id, name, dose, frequency, is_prn, active, indications), `interactions` (drug_a, drug_b, severity, description), `health_metrics` (user_id, metric_type, value_primary, value_secondary, recorded_at), `check_ins` (id, user_id, conversation_id, scheduled_for, status, questions, responses), `clinician_reviews` (case_id, clinician_id, ai_urgency, clinician_urgency, agreement, notes, signed_at), `audit_ledger` (event_hash, actor_id, actor_role, action, target_resource, outcome, timestamp).
+3. **Clinical Safety & Privacy Guardrails (NHS DCB0129 / Caldicott):**
+   - Zero-PHI exposure in admin and audit views: dialogue and clinical notes are segregated from administrative logs.
+   - Irreversible anonymisation in clinician queue: patient names, phone numbers, and emails are stripped prior to review.
+   - Diagnostic boundary: SafeSteps tracks timings and schedules only; all dosage adjustments require GP/pharmacist consultation.
+   - Emergency dispatch (112) persistent in the global top bar across all 21 screens.
+
+---
+
+# 10. Summary & Awaiting User Confirmation
+
+- **Git Branch:** `level-3` (confirmed and clean working tree).
+- **Level 2 Baseline Verification:**
+  - `npm run build`: **PASSED** (0 errors, 23 routes compiled).
+  - `npm run lint`: **PASSED** (0 errors, 35 non-blocking warnings).
+  - `npm test`: **PASSED** (19 test files, 226/226 tests passed with 100% emergency recall).
+- **Stitch MCP Review:** All 21 Level 3 screens inspected and parsed in **READ-ONLY** mode.
+- **Design Specification:** Comprehensive Level 3 specification, 21-screen inventory table, route mappings, new design tokens, component catalog, exact copy inventory, and discrepancy analysis appended to [docs/design-spec.md](file:///d:/My%20Project/Safe%20Steps/docs/design-spec.md).
 - **Application Code Status:** **No application code written.**
 
-*Awaiting user confirmation to begin Level 2 implementation.*
+*Awaiting user confirmation to begin Level 3 implementation.*

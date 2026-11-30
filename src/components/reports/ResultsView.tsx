@@ -24,9 +24,12 @@ import {
   Trash2,
   Sparkles,
   Printer,
+  Activity,
+  TrendingUp,
 } from 'lucide-react'
 import { ReportTable } from './ReportTable'
 import { ReportValueItem } from './ReportRow'
+import { MultiReportComparisonResult } from '@/reports/trendComparison'
 
 export interface CachedExplanation {
   testName: string
@@ -60,9 +63,16 @@ export interface ReportData {
 interface ResultsViewProps {
   report: ReportData
   initialValues: ReportValueItem[]
+  comparisonData?: MultiReportComparisonResult | null
+  supportedTrendMetrics?: string[]
 }
 
-export function ResultsView({ report, initialValues }: ResultsViewProps) {
+export function ResultsView({
+  report,
+  initialValues,
+  comparisonData,
+  supportedTrendMetrics,
+}: ResultsViewProps) {
   const router = useRouter()
   const [values, setValues] = useState<ReportValueItem[]>(initialValues)
   const [isEditMode, setIsEditMode] = useState(false)
@@ -71,6 +81,34 @@ export function ResultsView({ report, initialValues }: ResultsViewProps) {
   const [isDeleting, setIsDeleting] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [summaryData, setSummaryData] = useState<ReportSummary | null>(report.summary)
+  const [isAddingToTrends, setIsAddingToTrends] = useState(false)
+  const [hasAddedToTrends, setHasAddedToTrends] = useState(false)
+
+  // Handle Add to Trends
+  const handleAddToTrends = async () => {
+    setIsAddingToTrends(true)
+    try {
+      const res = await fetch('/api/trends/import-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reportId: report.id }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to add to trends.')
+      }
+      setHasAddedToTrends(true)
+      triggerToast(
+        data.importedCount > 0
+          ? `Added ${data.importedCount} biomarker reading(s) to Health Trends!`
+          : 'Biomarkers are already present in Health Trends.'
+      )
+    } catch (err: any) {
+      triggerToast(err.message || 'Unable to add to trends.')
+    } finally {
+      setIsAddingToTrends(false)
+    }
+  }
 
   // Show transient toast
   const triggerToast = (msg: string) => {
@@ -343,6 +381,36 @@ export function ResultsView({ report, initialValues }: ResultsViewProps) {
               <span>Share with GP</span>
             </button>
 
+            {/* "Add these to my trends" button for supported metrics (glucose, HbA1c, haemoglobin, weight) */}
+            {supportedTrendMetrics && supportedTrendMetrics.length > 0 && (
+              <div className="relative inline-block" data-testid="trends-btn-container">
+                {hasAddedToTrends ? (
+                  <Link
+                    href="/trends"
+                    data-testid="add-trends-button"
+                    className="h-10 px-3.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-teal-100 transition-colors"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                    <span>View in Trends</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleAddToTrends}
+                    disabled={isAddingToTrends}
+                    data-testid="add-trends-button"
+                    className="h-10 px-3.5 bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <Activity className={`w-4 h-4 text-teal-600 ${isAddingToTrends ? 'animate-spin' : ''}`} />
+                    <span>{isAddingToTrends ? 'Adding to trends...' : 'Add these to my trends'}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-medium hidden sm:inline">
+                      {supportedTrendMetrics.length} metrics
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
@@ -465,6 +533,95 @@ export function ResultsView({ report, initialValues }: ResultsViewProps) {
           </div>
         )}
       </section>
+
+      {/* Multi-Report Comparison Section (Strictly computed in code) */}
+      {comparisonData && comparisonData.hasComparison && (
+        <section
+          data-testid="compared-with-last-report"
+          className="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/80 mb-6 animate-in fade-in duration-300"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900">Compared with your last report</h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold border border-teal-200">
+                  <TrendingUp className="w-3.5 h-3.5 text-teal-700" />
+                  <span>Biomarker Changes</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Comparing matching tests against your previous report
+                {comparisonData.previousReportDate
+                  ? ` from ${new Date(comparisonData.previousReportDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                  : ''}
+                {comparisonData.previousReportTitle ? ` (${comparisonData.previousReportTitle})` : ''}.
+              </p>
+            </div>
+            {supportedTrendMetrics && supportedTrendMetrics.length > 0 && (
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium self-start sm:self-auto">
+                <span className="w-2 h-2 rounded-full bg-teal-600" />
+                <span>{supportedTrendMetrics.length} trendable metric{supportedTrendMetrics.length === 1 ? '' : 's'}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Comparison Table */}
+          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200/70">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                  <th className="py-3 px-4">Test</th>
+                  <th className="py-3 px-4">Previous Value</th>
+                  <th className="py-3 px-4">Current Value</th>
+                  <th className="py-3 px-4">Change</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium">
+                {comparisonData.comparisons.map((row, idx) => {
+                  const isHigher = row.change === 'higher'
+                  const isLower = row.change === 'lower'
+
+                  return (
+                    <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3 px-4 font-semibold text-slate-900">{row.testName}</td>
+                      <td className="py-3 px-4 text-slate-600">{row.previousFormatted}</td>
+                      <td className="py-3 px-4 text-slate-900 font-semibold">{row.currentFormatted}</td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                            isHigher
+                              ? 'bg-amber-50 text-amber-900 border-amber-200'
+                              : isLower
+                              ? 'bg-teal-50 text-teal-800 border-teal-200'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          <span className="font-bold">{row.arrow}</span>
+                          <span>{row.changeLabel}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Calm Educational Explanation Box (Receives only computed differences) */}
+          {comparisonData.explanation && (
+            <div className="mt-4 p-4 rounded-xl bg-teal-50/40 border border-teal-100 text-xs text-slate-700">
+              <div className="flex items-center gap-1.5 font-bold text-teal-900 mb-1">
+                <Sparkles className="w-4 h-4 text-teal-700" />
+                <span>Longitudinal Summary</span>
+              </div>
+              <p className="leading-relaxed">{comparisonData.explanation}</p>
+              <p className="text-[11px] text-slate-400 mt-2 italic">
+                This shows differences between reports. It is not a clinical diagnosis or cause.
+              </p>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Interactive Data Table with Search & Filter Tabs */}
       <ReportTable

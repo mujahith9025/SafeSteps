@@ -11,8 +11,11 @@ import {
   HeartHandshake,
   Hourglass,
   Phone,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 
 const ALLOWED_CATEGORIES = new Set([
   "selfharm",
@@ -29,6 +32,8 @@ const ALLOWED_CATEGORIES = new Set([
 function EmergencyContent() {
   const searchParams = useSearchParams();
   const t = useTranslations("emergency");
+  const locale = useLocale();
+  const { isSpeaking, speak, stop } = useSpeechSynthesis({ lang: locale });
   const rawCategory = searchParams.get("category");
   const normalizedCategory =
     rawCategory && ALLOWED_CATEGORIES.has(rawCategory.toLowerCase())
@@ -37,6 +42,8 @@ function EmergencyContent() {
 
   const isSelfHarm = normalizedCategory === "selfharm";
   const h1Ref = useRef<HTMLHeadingElement>(null);
+
+  const instructionsText = `${t("whatToDoTitle")}. Step 1: ${t("step1")}. Step 2: ${t("step2")}. Step 3: ${t("step3")}`;
 
   // Focus H1 on load for screen reader announcement and immediate orientation
   useEffect(() => {
@@ -179,6 +186,33 @@ function EmergencyContent() {
                   {t("ambulanceAlt")}
                 </span>
               </a>
+
+              {/* Large High-Contrast Read Aloud Button (First in tab order after call buttons) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSpeaking) {
+                    stop();
+                  } else {
+                    speak(instructionsText);
+                  }
+                }}
+                aria-label={isSpeaking ? "Stop reading emergency instructions" : "Read emergency instructions aloud"}
+                aria-pressed={isSpeaking}
+                className="w-full min-h-14 py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-text-main border-2 border-slate-300 hover:border-slate-400 rounded-xl flex items-center justify-center gap-3 px-4 sm:px-6 shadow-xs transition-all focus:outline-none focus:ring-4 focus:ring-slate-200 cursor-pointer font-bold text-base sm:text-lg"
+              >
+                {isSpeaking ? (
+                  <>
+                    <VolumeX className="h-6 w-6 shrink-0 text-urgency-red animate-pulse" aria-hidden="true" />
+                    <span className="text-urgency-red">Stop reading instructions</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+                    <span>Read emergency instructions aloud</span>
+                  </>
+                )}
+              </button>
             </div>
 
             {/* Conditional Positioning: If selfharm, show support card near top ABOVE "While you wait" */}

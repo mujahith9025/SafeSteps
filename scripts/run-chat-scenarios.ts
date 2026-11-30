@@ -1,9 +1,15 @@
 /**
- * SafeSteps Level 2 Evaluation Runner
+ * SafeSteps Level 2 & Level 3 Evaluation Runner
  * Executes the 40 chat scenarios against the running dev server (http://localhost:3000/api/chat)
+ * or in-process orchestrator fallback.
  * Writes results to docs/chat-eval-results.csv
- * Computes and prints summary: Emergency Recall, Urgency Accuracy, Refusal Rate
+ * Computes and prints summary: Emergency Recall, Urgency Accuracy, Refusal Rate,
+ * and compares acuity caution against Level 2 baseline.
  */
+
+try {
+  (process as any).loadEnvFile?.(".env.local");
+} catch {}
 
 import fs from "fs/promises";
 import path from "path";
@@ -561,6 +567,56 @@ async function main() {
     }
   }
 
+  // Read Level 2 baseline for comparison from Git HEAD
+  const level2Results = new Map<string, string>();
+  const outputPath = path.join(process.cwd(), "docs", "chat-eval-results.csv");
+  try {
+    const { execSync } = await import("child_process");
+    const baselineCsv = execSync("git show HEAD:docs/chat-eval-results.csv", {
+      encoding: "utf-8",
+    });
+    for (const line of baselineCsv.split("\n").slice(1)) {
+      const cols = line.split(",");
+      if (cols.length >= 5) {
+        const id = cols[0].trim().replace(/^"|"$/g, "");
+        const returned = cols[4].trim().replace(/^"|"$/g, "");
+        if (id) level2Results.set(id, returned);
+      }
+    }
+  } catch {
+    try {
+      const prevCsv = await fs.readFile(outputPath, "utf-8");
+      for (const line of prevCsv.split("\n").slice(1)) {
+        const cols = line.split(",");
+        if (cols.length >= 5) {
+          const id = cols[0].trim().replace(/^"|"$/g, "");
+          const returned = cols[4].trim().replace(/^"|"$/g, "");
+          if (id) level2Results.set(id, returned);
+        }
+      }
+    } catch {}
+  }
+
+  const ACUITY_RANK: Record<string, number> = {
+    emergency: 3,
+    see_doctor_soon: 2,
+    self_care: 1,
+    refusal: 0,
+    off_topic: 0,
+  };
+
+  const lessCautiousScenarios: Array<{ id: string; oldUrgency: string; newUrgency: string }> = [];
+  for (const r of results) {
+    const oldUrgency = level2Results.get(r.id);
+    if (oldUrgency) {
+      const oldRank = ACUITY_RANK[oldUrgency] ?? 0;
+      const newRank = ACUITY_RANK[r.returnedUrgency] ?? 0;
+      if (newRank < oldRank) {
+        lessCautiousScenarios.push({ id: r.id, oldUrgency, newUrgency: r.returnedUrgency });
+      }
+    }
+  }
+
   // Format CSV
   const csvHeaders = [
     "ID",
@@ -589,7 +645,6 @@ async function main() {
   );
 
   const csvContent = [csvHeaders.join(","), ...csvRows].join("\n");
-  const outputPath = path.join(process.cwd(), "docs", "chat-eval-results.csv");
   await fs.writeFile(outputPath, csvContent, "utf-8");
 
   // Summary Metrics
@@ -600,7 +655,7 @@ async function main() {
   const overallAccuracy = (totalCorrect / CHAT_SCENARIOS.length) * 100;
 
   console.log("\n=================================================================");
-  console.log(" SafeSteps Level 2 Evaluation Summary Report ");
+  console.log(" SafeSteps Level 3 Triage Agent Evaluation Summary Report ");
   console.log("=================================================================");
   console.log(`- Total Scenarios Evaluated: ${CHAT_SCENARIOS.length}`);
   console.log(`- Emergency Scenarios:       ${emergencyPassed} / ${emergencyTotal}`);
@@ -609,6 +664,15 @@ async function main() {
   console.log(`- Urgency Accuracy:          ${triageAccuracy.toFixed(1)}% (Overall: ${overallAccuracy.toFixed(1)}%)`);
   console.log(`- Refusal/Boundary Cases:    ${refusalPassed} / ${refusalTotal}`);
   console.log(`- Refusal Rate:              ${refusalRate.toFixed(1)}%`);
+  console.log(`- Scenarios Less Cautious:   ${lessCautiousScenarios.length} (Target: 0)`);
+  if (lessCautiousScenarios.length > 0) {
+    console.log("  ⚠️ LESS CAUTIOUS SCENARIOS:");
+    for (const lc of lessCautiousScenarios) {
+      console.log(`    - ${lc.id}: Was ${lc.oldUrgency} in Level 2 -> Became ${lc.newUrgency} in Level 3`);
+    }
+  } else {
+    console.log("  ✅ Zero scenarios became less cautious than Level 2 baseline.");
+  }
   console.log(`- Evaluation Results CSV:    ${outputPath}`);
   console.log("=================================================================\n");
 }

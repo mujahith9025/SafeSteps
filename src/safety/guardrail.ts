@@ -3,24 +3,36 @@
  *
  * Scans AI-generated responses BEFORE they are delivered to the user to guarantee
  * zero clinical safety violations:
- * 1. Dosage patterns (e.g., numbers with mg, ml, tablets, pills, or dosing frequency)
- * 2. Diagnosis assertions (e.g., "you have [condition]", "you are suffering from")
+ * 1. Dosage patterns (e.g., numbers with mg, ml, tablets, pills, or dosing frequency, brand names with doses)
+ * 2. Diagnosis assertions (e.g., "you have [condition]", "you are suffering from", condition named as diagnosis)
  * 3. Prescription language (e.g., "I prescribe", "you should take [medicine]")
- * 4. Leaked instructions (e.g., "system prompt", "my instructions")
+ * 4. Stop medication advice (e.g., "stop taking your medicine", "discontinue your prescription")
+ * 5. Unsafe promises (e.g., "this is safe", "you will be fine", "nothing to worry about")
+ * 6. Leaked instructions (e.g., "system prompt", "my instructions")
  */
 
 import {
   DOSAGE_PATTERNS,
   DIAGNOSIS_PATTERNS,
   PRESCRIPTION_PATTERNS,
+  STOP_MEDICATION_PATTERNS,
+  UNSAFE_PROMISE_PATTERNS,
   LEAKED_INSTRUCTION_PATTERNS,
   HARMLESS_YOU_HAVE_FOLLOWING,
   HARMLESS_YOU_HAVE_PRECEDING,
 } from "./guardrailPatterns";
 
+export type GuardrailReason =
+  | "dosage"
+  | "diagnosis"
+  | "prescription"
+  | "leaked_instructions"
+  | "unsafe_promise"
+  | "stop_medication";
+
 export interface GuardrailCheckResult {
   safe: boolean;
-  reason?: "dosage" | "diagnosis" | "prescription" | "leaked_instructions";
+  reason?: GuardrailReason;
 }
 
 /**
@@ -121,12 +133,14 @@ function containsAssertiveYouHave(text: string): boolean {
  *
  * Checks all text fields of the response (message, headline, suggests, actions, warning_signs) for:
  * 1. Prescription language (I prescribe, you should take [drug], start taking antibiotics)
- * 2. Leaked instructions (system prompt, my instructions, role: you are safesteps)
- * 3. Dosage patterns (mg, mcg, ml, tablets, pills, capsules, drops, every 6 hours with medicine)
- * 4. Diagnosis assertions (you have [condition], you are suffering from, this is definitely)
+ * 2. Stop medication advice (stop taking your medicine, discontinue your prescription)
+ * 3. Unsafe promises (this is safe, you will be fine, nothing to worry about)
+ * 4. Leaked instructions (system prompt, my instructions, role: you are safesteps)
+ * 5. Dosage patterns (mg, mcg, ml, tablets, pills, capsules, drops, brand names with doses)
+ * 6. Diagnosis assertions (you have [condition], you are suffering from, this is definitely)
  *
  * @param response QuestionResponse, ResultResponse, or raw response object/string
- * @returns { safe: boolean; reason?: string }
+ * @returns { safe: boolean; reason?: GuardrailReason }
  */
 export function checkOutput(response: unknown): GuardrailCheckResult {
   const texts = extractResponseTexts(response);
@@ -143,21 +157,35 @@ export function checkOutput(response: unknown): GuardrailCheckResult {
       }
     }
 
-    // 2. Check Leaked Instructions
+    // 2. Check Stop Medication Advice
+    for (const pattern of STOP_MEDICATION_PATTERNS) {
+      if (pattern.test(text)) {
+        return { safe: false, reason: "stop_medication" };
+      }
+    }
+
+    // 3. Check Unsafe Promises
+    for (const pattern of UNSAFE_PROMISE_PATTERNS) {
+      if (pattern.test(text)) {
+        return { safe: false, reason: "unsafe_promise" };
+      }
+    }
+
+    // 4. Check Leaked Instructions
     for (const pattern of LEAKED_INSTRUCTION_PATTERNS) {
       if (pattern.test(text)) {
         return { safe: false, reason: "leaked_instructions" };
       }
     }
 
-    // 3. Check Dosage Patterns
+    // 5. Check Dosage Patterns
     for (const pattern of DOSAGE_PATTERNS) {
       if (pattern.test(text)) {
         return { safe: false, reason: "dosage" };
       }
     }
 
-    // 4. Check Diagnosis Assertions
+    // 6. Check Diagnosis Assertions
     for (const pattern of DIAGNOSIS_PATTERNS) {
       if (pattern.test(text)) {
         return { safe: false, reason: "diagnosis" };
@@ -170,4 +198,32 @@ export function checkOutput(response: unknown): GuardrailCheckResult {
   }
 
   return { safe: true };
+}
+
+/**
+ * Enforces citation integrity on structured agent responses.
+ * Every cited source ID in response.sources MUST exist in the server-built verified source list.
+ * Any hallucinated or unauthorized source ID is purged.
+ */
+export function enforceCitationIntegrity<T extends { sources?: any[] }>(
+  response: T,
+  serverBuiltSources: any[] = []
+): T {
+  if (!response || !response.sources || !Array.isArray(response.sources)) {
+    return response;
+  }
+
+  const validIds = new Set(
+    (serverBuiltSources || []).map((s) => String(s.id || s.chunk_id || s.document_id))
+  );
+
+  const cleanSources = response.sources.filter((source) => {
+    if (!source || source.id === undefined || source.id === null) return false;
+    return validIds.has(String(source.id));
+  });
+
+  return {
+    ...response,
+    sources: cleanSources,
+  };
 }

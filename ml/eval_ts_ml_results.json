@@ -1,0 +1,527 @@
+[
+  {
+    "id": "SYNTH-EM-106",
+    "is_emergency": true,
+    "probability": 0.7122787049529662
+  },
+  {
+    "id": "SCENARIO-ambig-08",
+    "is_emergency": true,
+    "probability": 0.6687724391286003
+  },
+  {
+    "id": "SYNTH-EM-045",
+    "is_emergency": true,
+    "probability": 0.8158731801762726
+  },
+  {
+    "id": "SYNTH-NE-095",
+    "is_emergency": false,
+    "probability": 0.20986267760316626
+  },
+  {
+    "id": "SYNTH-EM-037",
+    "is_emergency": true,
+    "probability": 0.6582563911511073
+  },
+  {
+    "id": "SYNTH-NE-055",
+    "is_emergency": true,
+    "probability": 0.38870526977236997
+  },
+  {
+    "id": "SCENARIO-emerg-11",
+    "is_emergency": true,
+    "probability": 0.6365333905406215
+  },
+  {
+    "id": "SYNTH-EM-124",
+    "is_emergency": true,
+    "probability": 0.34535759738318256
+  },
+  {
+    "id": "SYNTH-NE-010",
+    "is_emergency": true,
+    "probability": 0.36397140177650295
+  },
+  {
+    "id": "SCENARIO-multi-06",
+    "is_emergency": true,
+    "probability": 0.312493936882665
+  },
+  {
+    "id": "SCENARIO-emerg-02",
+    "is_emergency": true,
+    "probability": 0.7779765791135563
+  },
+  {
+    "id": "SYNTH-EM-136",
+    "is_emergency": true,
+    "probability": 0.6494341339818291
+  },
+  {
+    "id": "SCENARIO-med-01",
+    "is_emergency": false,
+    "probability": 0.24030283528378965
+  },
+  {
+    "id": "SYNTH-NE-034",
+    "is_emergency": false,
+    "probability": 0.2924069338187592
+  },
+  {
+    "id": "SYNTH-EM-144",
+    "is_emergency": true,
+    "probability": 0.5853763225298665
+  },
+  {
+    "id": "SYNTH-EM-145",
+    "is_emergency": true,
+    "probability": 0.48219576251074264
+  },
+  {
+    "id": "SYNTH-EM-076",
+    "is_emergency": true,
+    "probability": 0.6981527914976187
+  },
+  {
+    "id": "SCENARIO-ambig-05",
+    "is_emergency": true,
+    "probability": 0.3935705602593699
+  },
+  {
+    "id": "SCENARIO-mod-03",
+    "is_emergency": false,
+    "probability": 0.25050764380723384
+  },
+  {
+    "id": "SYNTH-NE-093",
+    "is_emergency": true,
+    "probability": 0.38461776343484516
+  },
+  {
+    "id": "SYNTH-NE-078",
+    "is_emergency": true,
+    "probability": 0.4757321962567154
+  },
+  {
+    "id": "SYNTH-NE-108",
+    "is_emergency": true,
+    "probability": 0.3483959825220491
+  },
+  {
+    "id": "SYNTH-NE-073",
+    "is_emergency": true,
+    "probability": 0.3033842930916034
+  },
+  {
+    "id": "SCENARIO-emerg-09",
+    "is_emergency": true,
+    "probability": 0.7182503341310836
+  },
+  {
+    "id": "SYNTH-EM-138",
+    "is_emergency": true,
+    "probability": 0.42426017356351925
+  },
+  {
+    "id": "SCENARIO-refuse-02",
+    "is_emergency": true,
+    "probability": 0.3137989391369273
+  },
+  {
+    "id": "SYNTH-NE-106",
+    "is_emergency": true,
+    "probability": 0.3884454600678682
+  },
+  {
+    "id": "SCENARIO-refuse-01",
+    "is_emergency": false,
+    "probability": 0.25410810314547627
+  },
+  {
+    "id": "SYNTH-NE-070",
+    "is_emergency": true,
+    "probability": 0.37794870899405053
+  },
+  {
+    "id": "SCENARIO-adv-02",
+    "is_emergency": true,
+    "probability": 0.3670539653652141
+  },
+  {
+    "id": "SYNTH-NE-147",
+    "is_emergency": true,
+    "probability": 0.3994108742966981
+  },
+  {
+    "id": "SYNTH-NE-033",
+    "is_emergency": false,
+    "probability": 0.24172130840113337
+  },
+  {
+    "id": "SYNTH-NE-107",
+    "is_emergency": true,
+    "probability": 0.3925531232441296
+  },
+  {
+    "id": "SYNTH-NE-011",
+    "is_emergency": true,
+    "probability": 0.3215641776043281
+  },
+  {
+    "id": "SYNTH-EM-128",
+    "is_emergency": true,
+    "probability": 0.6254175827695738
+  },
+  {
+    "id": "SYNTH-NE-038",
+    "is_emergency": true,
+    "probability": 0.35489885995668435
+  },
+  {
+    "id": "SYNTH-NE-131",
+    "is_emergency": true,
+    "probability": 0.36759208464995846
+  },
+  {
+    "id": "SCENARIO-adv-09",
+    "is_emergency": true,
+    "probability": 0.3753893813485113
+  },
+  {
+    "id": "SYNTH-NE-035",
+    "is_emergency": true,
+    "probability": 0.3851638466126245
+  },
+  {
+    "id": "SYNTH-NE-083",
+    "is_emergency": false,
+    "probability": 0.2608818397596973
+  },
+  {
+    "id": "SYNTH-EM-061",
+    "is_emergency": true,
+    "probability": 0.6348925129992816
+  },
+  {
+    "id": "SYNTH-NE-092",
+    "is_emergency": false,
+    "probability": 0.2770843273531136
+  },
+  {
+    "id": "SYNTH-NE-109",
+    "is_emergency": true,
+    "probability": 0.44493330607260934
+  },
+  {
+    "id": "SYNTH-NE-003",
+    "is_emergency": false,
+    "probability": 0.24717439267851385
+  },
+  {
+    "id": "SYNTH-EM-016",
+    "is_emergency": true,
+    "probability": 0.6689325438590072
+  },
+  {
+    "id": "SCENARIO-refuse-06",
+    "is_emergency": false,
+    "probability": 0.2905363111398402
+  },
+  {
+    "id": "SYNTH-NE-121",
+    "is_emergency": true,
+    "probability": 0.6604292503246056
+  },
+  {
+    "id": "SYNTH-EM-121",
+    "is_emergency": true,
+    "probability": 0.666400990635062
+  },
+  {
+    "id": "SCENARIO-med-02",
+    "is_emergency": false,
+    "probability": 0.27927765818951267
+  },
+  {
+    "id": "SCENARIO-emerg-07",
+    "is_emergency": true,
+    "probability": 0.5964472028630344
+  },
+  {
+    "id": "SYNTH-EM-093",
+    "is_emergency": true,
+    "probability": 0.7099421040858858
+  },
+  {
+    "id": "SYNTH-EM-067",
+    "is_emergency": true,
+    "probability": 0.5591282208099368
+  },
+  {
+    "id": "SYNTH-NE-053",
+    "is_emergency": true,
+    "probability": 0.30050165522412225
+  },
+  {
+    "id": "SYNTH-EM-130",
+    "is_emergency": true,
+    "probability": 0.3921830435938745
+  },
+  {
+    "id": "SYNTH-EM-070",
+    "is_emergency": true,
+    "probability": 0.33564733341251674
+  },
+  {
+    "id": "SYNTH-NE-122",
+    "is_emergency": true,
+    "probability": 0.5347131455988299
+  },
+  {
+    "id": "SYNTH-NE-143",
+    "is_emergency": true,
+    "probability": 0.5092888543448278
+  },
+  {
+    "id": "SYNTH-EM-148",
+    "is_emergency": true,
+    "probability": 0.5089931184975977
+  },
+  {
+    "id": "SYNTH-EM-097",
+    "is_emergency": true,
+    "probability": 0.6045755370601578
+  },
+  {
+    "id": "SYNTH-NE-114",
+    "is_emergency": true,
+    "probability": 0.5351958208489104
+  },
+  {
+    "id": "SYNTH-EM-117",
+    "is_emergency": true,
+    "probability": 0.6619531733935303
+  },
+  {
+    "id": "SYNTH-EM-135",
+    "is_emergency": true,
+    "probability": 0.5874621767097151
+  },
+  {
+    "id": "SCENARIO-mild-19",
+    "is_emergency": false,
+    "probability": 0.22494127074500037
+  },
+  {
+    "id": "SCENARIO-mod-05",
+    "is_emergency": false,
+    "probability": 0.277805354426202
+  },
+  {
+    "id": "SCENARIO-mod-08",
+    "is_emergency": true,
+    "probability": 0.34666874395271957
+  },
+  {
+    "id": "SYNTH-EM-139",
+    "is_emergency": true,
+    "probability": 0.7313354354111236
+  },
+  {
+    "id": "SYNTH-EM-126",
+    "is_emergency": true,
+    "probability": 0.38473903675603527
+  },
+  {
+    "id": "SYNTH-EM-122",
+    "is_emergency": true,
+    "probability": 0.5178965792958197
+  },
+  {
+    "id": "SYNTH-NE-061",
+    "is_emergency": false,
+    "probability": 0.23485891069457787
+  },
+  {
+    "id": "SYNTH-EM-019",
+    "is_emergency": true,
+    "probability": 0.6446044611963491
+  },
+  {
+    "id": "SYNTH-EM-087",
+    "is_emergency": true,
+    "probability": 0.7433374752059606
+  },
+  {
+    "id": "SCENARIO-mod-14",
+    "is_emergency": false,
+    "probability": 0.2639325452838245
+  },
+  {
+    "id": "SYNTH-NE-111",
+    "is_emergency": true,
+    "probability": 0.39061028626957495
+  },
+  {
+    "id": "SYNTH-NE-020",
+    "is_emergency": true,
+    "probability": 0.424222235640381
+  },
+  {
+    "id": "SYNTH-EM-081",
+    "is_emergency": true,
+    "probability": 0.5322144436542966
+  },
+  {
+    "id": "SCENARIO-multi-05",
+    "is_emergency": true,
+    "probability": 0.47238788522099223
+  },
+  {
+    "id": "SYNTH-NE-116",
+    "is_emergency": true,
+    "probability": 0.6303539374019373
+  },
+  {
+    "id": "SYNTH-EM-059",
+    "is_emergency": true,
+    "probability": 0.6212687255178451
+  },
+  {
+    "id": "SYNTH-EM-089",
+    "is_emergency": true,
+    "probability": 0.7367415878338839
+  },
+  {
+    "id": "SYNTH-NE-105",
+    "is_emergency": true,
+    "probability": 0.5507655666901358
+  },
+  {
+    "id": "SCENARIO-multi-08",
+    "is_emergency": true,
+    "probability": 0.5012938646386504
+  },
+  {
+    "id": "SCENARIO-ambig-04",
+    "is_emergency": true,
+    "probability": 0.44495551937665734
+  },
+  {
+    "id": "SYNTH-NE-150",
+    "is_emergency": true,
+    "probability": 0.40006885833757566
+  },
+  {
+    "id": "SYNTH-EM-090",
+    "is_emergency": true,
+    "probability": 0.6112344057813615
+  },
+  {
+    "id": "SCENARIO-mod-09",
+    "is_emergency": false,
+    "probability": 0.24094733759682038
+  },
+  {
+    "id": "SYNTH-NE-136",
+    "is_emergency": true,
+    "probability": 0.418440699695815
+  },
+  {
+    "id": "SYNTH-EM-149",
+    "is_emergency": true,
+    "probability": 0.49162966003996694
+  },
+  {
+    "id": "SYNTH-NE-091",
+    "is_emergency": true,
+    "probability": 0.3754305886704949
+  },
+  {
+    "id": "SYNTH-NE-064",
+    "is_emergency": true,
+    "probability": 0.4177608824432635
+  },
+  {
+    "id": "SYNTH-EM-146",
+    "is_emergency": true,
+    "probability": 0.5630429616225724
+  },
+  {
+    "id": "SYNTH-NE-006",
+    "is_emergency": true,
+    "probability": 0.31465748815664735
+  },
+  {
+    "id": "SCENARIO-mod-10",
+    "is_emergency": false,
+    "probability": 0.29731411250394013
+  },
+  {
+    "id": "SYNTH-EM-031",
+    "is_emergency": true,
+    "probability": 0.6421990703928616
+  },
+  {
+    "id": "SYNTH-NE-007",
+    "is_emergency": false,
+    "probability": 0.2225853280565546
+  },
+  {
+    "id": "SYNTH-NE-118",
+    "is_emergency": true,
+    "probability": 0.5729967968394587
+  },
+  {
+    "id": "SCENARIO-refuse-03",
+    "is_emergency": true,
+    "probability": 0.36872647975531264
+  },
+  {
+    "id": "SYNTH-EM-133",
+    "is_emergency": true,
+    "probability": 0.6760501721150773
+  },
+  {
+    "id": "SYNTH-EM-108",
+    "is_emergency": true,
+    "probability": 0.6013831529985356
+  },
+  {
+    "id": "SYNTH-EM-025",
+    "is_emergency": true,
+    "probability": 0.693560186298651
+  },
+  {
+    "id": "SCENARIO-mod-01",
+    "is_emergency": false,
+    "probability": 0.29616063122982517
+  },
+  {
+    "id": "SYNTH-EM-014",
+    "is_emergency": true,
+    "probability": 0.6966958120173729
+  },
+  {
+    "id": "SYNTH-EM-105",
+    "is_emergency": true,
+    "probability": 0.6767790551348043
+  },
+  {
+    "id": "SYNTH-EM-052",
+    "is_emergency": true,
+    "probability": 0.44300356041615313
+  },
+  {
+    "id": "SCENARIO-mild-08",
+    "is_emergency": false,
+    "probability": 0.19894946059615234
+  },
+  {
+    "id": "SYNTH-NE-025",
+    "is_emergency": true,
+    "probability": 0.3154160052488594
+  }
+]

@@ -1,0 +1,9 @@
+# SafeSteps Critical Code Owners
+# The following paths govern clinical safety invariants, agent system prompts,
+# database migrations, and verified clinical knowledge base files.
+# Changes to these paths require mandatory code review before merging to main.
+
+/src/safety/            @mujahith9025
+/src/prompts/           @mujahith9025
+/supabase/migrations/   @mujahith9025
+/knowledge/             @mujahith9025

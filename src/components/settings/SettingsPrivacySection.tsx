@@ -13,12 +13,16 @@ import {
   Loader2,
   ExternalLink,
 } from 'lucide-react'
-import { updatePersonalisationAction } from '@/app/(app)/settings/actions'
+import {
+  updatePersonalisationAction,
+  updateShareForReviewAction,
+} from '@/app/(app)/settings/actions'
 import { DeleteAccountModal } from './DeleteAccountModal'
 
 export interface SettingsPrivacySectionProps {
   userEmail?: string
   initialPersonalise: boolean
+  initialShareForReview?: boolean
   profileContextSummary?: {
     age?: number | null
     conditions?: string[]
@@ -32,6 +36,7 @@ export interface SettingsPrivacySectionProps {
 export function SettingsPrivacySection({
   userEmail,
   initialPersonalise,
+  initialShareForReview = false,
   profileContextSummary,
   consentVersion = '2026-11-v1',
   consentDate,
@@ -39,6 +44,9 @@ export function SettingsPrivacySection({
 }: SettingsPrivacySectionProps) {
   const [personalise, setPersonalise] = useState(initialPersonalise)
   const [isUpdatingPersonalise, setIsUpdatingPersonalise] = useState(false)
+  const [shareForReview, setShareForReview] = useState(initialShareForReview)
+  const [isUpdatingShareForReview, setIsUpdatingShareForReview] = useState(false)
+  const [shareForReviewNotice, setShareForReviewNotice] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -109,6 +117,28 @@ export function SettingsPrivacySection({
       setPersonalise(!nextVal) // Revert on failure
     }
     setIsUpdatingPersonalise(false)
+  }
+
+  // Handle Share For Review Toggle (Consent & Withdrawal)
+  const handleToggleShareForReview = async () => {
+    const nextVal = !shareForReview
+    setShareForReview(nextVal)
+    setIsUpdatingShareForReview(true)
+    setShareForReviewNotice(null)
+
+    const res = await updateShareForReviewAction(nextVal)
+    if (!res.success) {
+      setShareForReview(!nextVal) // Revert on failure
+      setShareForReviewNotice(res.error || 'Failed to update review sharing preference.')
+    } else {
+      setShareForReviewNotice(
+        nextVal
+          ? 'Consent updated: Anonymised copies of flagged conversations may be shared with clinical reviewers.'
+          : 'Consent withdrawn: Unresolved review cases linked to your account have been deleted.'
+      )
+      setTimeout(() => setShareForReviewNotice(null), 6000)
+    }
+    setIsUpdatingShareForReview(false)
   }
 
   // Format conditions & allergies preview
@@ -231,6 +261,50 @@ export function SettingsPrivacySection({
             {personalise ? 'Enabled' : 'Disabled'}
           </span>
         </div>
+      </div>
+
+      {/* Card 2b: Clinical Safety & Review Sharing (Human-in-the-Loop) */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-100">
+                <Shield className="w-4 h-4" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-base sm:text-lg">
+                Clinical safety & review sharing
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+              Allow SafeSteps to share anonymised copies of flagged conversations with a reviewer to help improve safety.
+            </p>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Default is off. Reviewers never see your name, email, phone number, IDs, or raw attachments. If you withdraw consent, any unresolved review cases linked to your account are permanently deleted immediately.
+            </p>
+          </div>
+          <div className="shrink-0 flex items-center gap-3 self-start md:self-center">
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={shareForReview}
+                disabled={isUpdatingShareForReview}
+                onChange={handleToggleShareForReview}
+                className="sr-only peer"
+              />
+              <div className="w-14 h-8 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-teal-700"></div>
+            </label>
+            <span className="font-semibold text-xs text-slate-800">
+              {shareForReview ? 'Enabled' : 'Disabled'}
+            </span>
+          </div>
+        </div>
+
+        {shareForReviewNotice && (
+          <div className="p-3 bg-teal-50 border border-teal-200 rounded-xl text-xs text-teal-900 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-teal-700 shrink-0" />
+            <span>{shareForReviewNotice}</span>
+          </div>
+        )}
       </div>
 
       {/* Card 3: Consent Record matching Stitch */}

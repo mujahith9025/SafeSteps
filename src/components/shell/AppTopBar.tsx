@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Menu, PhoneCall } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { NotificationBellDropdown } from '@/components/notifications/NotificationBellDropdown'
 
 export interface AppTopBarProps {
   onOpenMobile?: () => void
@@ -21,6 +22,9 @@ export function AppTopBar({ onOpenMobile, isMobileOpen = false }: AppTopBarProps
     '/chat': t('navChat'),
     '/reports': t('navReports'),
     '/profile': t('navProfile'),
+    '/medicines': t('navMedicines') || 'Medicines',
+    '/trends': t('navTrends') || 'Trends',
+    '/check-ins': 'Check-ins',
     '/history': t('navHistory'),
     '/settings': t('navSettings'),
   }
@@ -55,8 +59,9 @@ export function AppTopBar({ onOpenMobile, isMobileOpen = false }: AppTopBarProps
         </div>
       </div>
 
-      {/* Right: Language Switcher + Solid Red Emergency Help Button */}
+      {/* Right: Notification Bell + Language Switcher + Solid Red Emergency Help Button */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <NotificationBellDropdown />
         <LanguageSwitcher />
 
         {/* Emergency Help (112) Button */}

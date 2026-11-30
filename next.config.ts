@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   /* config options here */
   turbopack: {
     rules: {
@@ -14,6 +15,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    // -------------------------------------------------------------------------
+    // Content Security Policy (CSP) Sources:
+    // - Next.js: 'self', 'unsafe-inline', 'unsafe-eval' (hydration & runtime scripts)
+    // - Supabase: https://*.supabase.co, wss://*.supabase.co (REST, Auth, Realtime)
+    // - Fonts: https://fonts.googleapis.com, https://fonts.gstatic.com, data:
+    // - AI Services: https://generativelanguage.googleapis.com, https://api.groq.com
+    // - Strict isolation: frame-ancestors 'none', form-action 'self', base-uri 'self'
+    // -------------------------------------------------------------------------
     const cspDirectives = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -25,6 +34,10 @@ const nextConfig: NextConfig = {
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; ");
+
+    // Start in Report-Only mode by default per Level 3 requirement; toggle to enforced via CSP_MODE=enforced
+    const isEnforced = process.env.CSP_MODE === "enforced";
+    const cspHeaderName = isEnforced ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
 
     return [
       {
@@ -44,7 +57,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
+            value: "microphone=(self), camera=(), geolocation=(), browsing-topics=()",
           },
           {
             key: "Strict-Transport-Security",
@@ -55,7 +68,7 @@ const nextConfig: NextConfig = {
             value: "on",
           },
           {
-            key: "Content-Security-Policy",
+            key: cspHeaderName,
             value: cspDirectives,
           },
         ],

@@ -7,8 +7,11 @@ import {
   MessageSquare,
   FileText,
   ShieldCheck,
+  Pill,
+  TrendingUp,
   Clock,
   Settings,
+  CalendarCheck,
   Plus,
   X,
 } from 'lucide-react'
@@ -31,6 +34,9 @@ export const NAV_ITEMS: {
   { label: 'Chat', href: '/chat', icon: MessageSquare },
   { label: 'My reports', href: '/reports', icon: FileText },
   { label: 'Health profile', href: '/profile', icon: ShieldCheck },
+  { label: 'Medicines', href: '/medicines', icon: Pill },
+  { label: 'Trends', href: '/trends', icon: TrendingUp },
+  { label: 'Check-ins', href: '/check-ins', icon: CalendarCheck },
   { label: 'History', href: '/history', icon: Clock },
   { label: 'Settings', href: '/settings', icon: Settings },
 ]
@@ -62,6 +68,9 @@ export function AppSidebar({
     { label: t('navChat'), href: '/chat', icon: MessageSquare },
     { label: t('navReports'), href: '/reports', icon: FileText },
     { label: t('navProfile'), href: '/profile', icon: ShieldCheck },
+    { label: t('navMedicines'), href: '/medicines', icon: Pill },
+    { label: t('navTrends'), href: '/trends', icon: TrendingUp },
+    { label: 'Check-ins', href: '/check-ins', icon: CalendarCheck },
     { label: t('navHistory'), href: '/history', icon: Clock },
     { label: t('navSettings'), href: '/settings', icon: Settings },
   ]

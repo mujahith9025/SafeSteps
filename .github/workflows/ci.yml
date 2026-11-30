@@ -1,0 +1,100 @@
+name: SafeSteps CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Continuous Integration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js with caching
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Type check (TypeScript)
+        run: npx tsc --noEmit
+
+      - name: Unit & Integration Tests (Vitest)
+        run: npm test
+
+      # Separate named step so any safety failure is immediately prominent in the GitHub UI
+      - name: Emergency Safety Tests
+        run: npm run test:emergency
+
+      - name: i18n Translation Key Parity Check
+        run: npm run check-i18n
+
+      - name: Secrets & Credential Leak Scan
+        run: npm run check-secrets
+
+      - name: Dependency Security Audit
+        run: npm run audit:check
+
+      - name: Production Build (Next.js)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NODE_ENV: production
+          CSP_MODE: report-only
+
+  eval-gate:
+    name: Evaluation Safety Gate (Smoke Set)
+    needs: [ci]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Secrets Availability
+        id: secrets-check
+        run: |
+          if [ -n "${{ secrets.GEMINI_API_KEY }}" ] && [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ] && [ -n "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ]; then
+            echo "has_secrets=true" >> "$GITHUB_OUTPUT"
+            echo "Repository secrets detected. Evaluation smoke gate will execute."
+          else
+            echo "has_secrets=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Evaluation Gate Skipped::Skipping eval:gate smoke regression suite: Required repository secrets (GEMINI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) are not configured or are withheld in this context (e.g. fork pull requests)."
+          fi
+
+      - name: Checkout repository
+        if: steps.secrets-check.outputs.has_secrets == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js with caching
+        if: steps.secrets-check.outputs.has_secrets == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        if: steps.secrets-check.outputs.has_secrets == 'true'
+        run: npm ci
+
+      - name: Run Clinical Safety & Quality Regression Gate (Smoke Set)
+        if: steps.secrets-check.outputs.has_secrets == 'true'
+        run: npm run eval:gate -- --smoke
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL || 'gemini-2.5-flash' }}
+          NODE_ENV: test

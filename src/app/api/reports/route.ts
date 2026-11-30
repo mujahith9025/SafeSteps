@@ -38,7 +38,7 @@ const pastedTextSchema = z.object({
     .trim()
     .min(5, "Pasted text is too short to contain clinical tests.")
     .max(8000, "Pasted text exceeds the 8,000 character limit."),
-});
+}).strict();
 
 // Schema for extracted lab tests from Gemini vision / parser
 export const extractedItemSchema = z.object({
@@ -168,8 +168,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Apply rate limiter: 5 reports per hour per user
-    const rateLimit = checkReportRateLimit(user.id);
+    // Apply shared rate limiter: 10 uploads per hour per user
+    const rateLimit = await checkReportRateLimit(user.id, 10);
     if (!rateLimit.allowed) {
       const waitMinutes = Math.max(
         1,
@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
       );
       return NextResponse.json(
         {
-          error: `Rate limit reached. You can upload up to 5 reports per hour. Please try again in about ${waitMinutes} minute${waitMinutes > 1 ? "s" : ""}.`,
+          error: `Rate limit reached. You can upload up to 10 reports per hour. Please try again in about ${waitMinutes} minute${waitMinutes > 1 ? "s" : ""}.`,
         },
         { status: 429 }
       );

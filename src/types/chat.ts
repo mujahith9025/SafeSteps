@@ -22,6 +22,10 @@ export interface UrgencyResult {
   tier?: string;
   summary?: string;
   warningSigns?: string[];
+  handled_by?: string;
+  agent?: string;
+  is_low_confidence?: boolean;
+  flags?: string[];
 }
 
 /**
@@ -36,6 +40,22 @@ export interface Message {
   result?: UrgencyResult;
   quick_replies?: string[];
   sources?: SourceCitation[];
+  handled_by?: string;
+  agent?: string;
+  is_low_confidence?: boolean;
+  flags?: string[];
+  missing_information?: string[];
+  image?: {
+    dataUrl: string;
+    fileName: string;
+    fileSize?: number;
+  };
+  reportAction?: {
+    label: string;
+    href: string;
+  };
+  reportId?: string;
+  reportUrl?: string;
 }
 
 /**
@@ -66,5 +86,16 @@ export interface ApiResponse {
   category?: string;
   quick_replies?: string[];
   sources?: SourceCitation[];
-  conversationId?: string;
+  conversationId?: string | null;
+  handled_by?: string;
+  agent?: string;
+  is_low_confidence?: boolean;
+  flags?: string[];
+  missing_information?: string[];
+  reportAction?: {
+    label: string;
+    href: string;
+  };
+  reportId?: string;
+  reportUrl?: string;
 }

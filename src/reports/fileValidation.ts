@@ -6,6 +6,12 @@
  * Permitted formats: PDF, JPEG, PNG. Max size: 5 MB.
  */
 
+import {
+  sanitizeAndValidateImage,
+  scanPdfStructure,
+  MAX_PIXEL_DIMENSION,
+} from "@/lib/uploadScanner";
+
 export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export type SupportedFileType = "application/pdf" | "image/jpeg" | "image/png";
@@ -14,10 +20,12 @@ export interface FileValidationResult {
   valid: boolean;
   mimeType: SupportedFileType | null;
   error?: string;
+  sanitizedBuffer?: Buffer;
 }
 
 /**
- * Validates a file buffer using binary magic numbers and size checks.
+ * Validates a file buffer using binary magic numbers, size checks,
+ * image metadata stripping/dimension capping, and PDF security screening.
  */
 export function validateReportFileBytes(
   buffer: Buffer | Uint8Array,
@@ -42,7 +50,6 @@ export function validateReportFileBytes(
   }
 
   // 2. Binary Magic Number Inspection
-  // Need at least 4 bytes to check headers
   if (buffer.length < 4) {
     return {
       valid: false,
@@ -51,34 +58,74 @@ export function validateReportFileBytes(
     };
   }
 
-  // PNG Magic bytes: 89 50 4E 47 0D 0A 1A 0A
+  const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+
+  // ---------------------------------------------------------------------------
+  // PNG Inspection & Sanitization
+  // ---------------------------------------------------------------------------
   if (
-    buffer.length >= 8 &&
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47 &&
-    buffer[4] === 0x0d &&
-    buffer[5] === 0x0a &&
-    buffer[6] === 0x1a &&
-    buffer[7] === 0x0a
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
   ) {
-    return { valid: true, mimeType: "image/png" };
+    const imgScan = sanitizeAndValidateImage(buf);
+    if (!imgScan.isValid) {
+      return {
+        valid: false,
+        mimeType: null,
+        error: imgScan.error || "Corrupted or invalid PNG image.",
+      };
+    }
+    return {
+      valid: true,
+      mimeType: "image/png",
+      sanitizedBuffer: imgScan.sanitizedBuffer,
+    };
   }
 
-  // JPEG / JPG Magic bytes: FF D8 FF
-  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return { valid: true, mimeType: "image/jpeg" };
+  // ---------------------------------------------------------------------------
+  // JPEG / JPG Inspection & Sanitization
+  // ---------------------------------------------------------------------------
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    const imgScan = sanitizeAndValidateImage(buf);
+    if (!imgScan.isValid) {
+      return {
+        valid: false,
+        mimeType: null,
+        error: imgScan.error || "Corrupted or invalid JPEG image.",
+      };
+    }
+    return {
+      valid: true,
+      mimeType: "image/jpeg",
+      sanitizedBuffer: imgScan.sanitizedBuffer,
+    };
   }
 
-  // PDF Magic bytes: 25 50 44 46 (%PDF)
+  // ---------------------------------------------------------------------------
+  // PDF Inspection & Structural Security Scanning
+  // ---------------------------------------------------------------------------
   if (
-    buffer[0] === 0x25 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x44 &&
-    buffer[3] === 0x46
+    buf[0] === 0x25 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x44 &&
+    buf[3] === 0x46
   ) {
-    return { valid: true, mimeType: "application/pdf" };
+    const pdfScan = scanPdfStructure(buf);
+    if (!pdfScan.isValid) {
+      return {
+        valid: false,
+        mimeType: null,
+        error: pdfScan.error || "PDF security check failed.",
+      };
+    }
+    return { valid: true, mimeType: "application/pdf", sanitizedBuffer: buf };
   }
 
   // Rejected - Not a supported type

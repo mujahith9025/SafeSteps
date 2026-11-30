@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { useChat } from "@/hooks/useChat";
 import { Message } from "@/types/chat";
+import { ProcessedClientImage } from "@/lib/imageClient";
 import { renameConversationAction } from "@/app/(app)/history/actions";
 import { MessageBubble } from "./MessageBubble";
 import { ChatInput } from "./ChatInput";
@@ -16,7 +17,10 @@ import { OfflineBanner, useOnlineStatus } from "./OfflineBanner";
 import { RateLimitNotice } from "./RateLimitNotice";
 import { EmptyChatState } from "./EmptyChatState";
 import { PersonalisationPill } from "./PersonalisationPill";
-import { Shield, ShieldCheck, AlertTriangle, Pencil, CheckCircle2 } from "lucide-react";
+import { Shield, ShieldCheck, AlertTriangle, Pencil, CheckCircle2, Hourglass } from "lucide-react";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { AudioSettingsModal } from "./AudioSettingsModal";
+import { CheckInPromptCard } from "./CheckInPromptCard";
 
 export interface ChatWindowProps {
   initialMessages?: Message[];
@@ -46,6 +50,8 @@ export function ChatWindow({
     title,
     setTitle,
     isLoading,
+    isTakingLong,
+    cancelRequest,
     error,
     errorType,
     retryAfter,
@@ -73,7 +79,61 @@ export function ChatWindow({
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editTitleValue, setEditTitleValue] = useState("");
   const [isSavingTitle, setIsSavingTitle] = useState(false);
+  const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const lastSpokenMessageIdRef = useRef<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const {
+    isSpeaking,
+    speak,
+    speakUrgencyCard,
+    stop: stopSpeech,
+    autoVoiceReplies,
+    setAutoVoiceReplies,
+    rate,
+    setRate,
+    selectedVoice,
+    missingLanguageVoice,
+    languageWarning,
+  } = useSpeechSynthesis({ lang: locale });
+
+  // Auto-voice replies: if enabled by user, read aloud incoming assistant messages automatically
+  useEffect(() => {
+    if (!autoVoiceReplies || messages.length === 0) return;
+
+    const latest = messages[messages.length - 1];
+    if (
+      latest &&
+      latest.role === "assistant" &&
+      latest.id !== "welcome-message" &&
+      latest.id !== lastSpokenMessageIdRef.current
+    ) {
+      lastSpokenMessageIdRef.current = latest.id;
+      setSpeakingMessageId(latest.id);
+
+      if (latest.result?.urgency) {
+        speakUrgencyCard(latest.result, () => setSpeakingMessageId(null));
+      } else if (latest.content) {
+        speak(latest.content, () => setSpeakingMessageId(null));
+      }
+    }
+  }, [messages, autoVoiceReplies, speak, speakUrgencyCard]);
+
+  const handleSpeakMessage = (id: string, text: string) => {
+    if (speakingMessageId === id && isSpeaking) {
+      stopSpeech();
+      setSpeakingMessageId(null);
+    } else {
+      setSpeakingMessageId(id);
+      speak(text, () => setSpeakingMessageId(null));
+    }
+  };
+
+  const handleStopSpeak = () => {
+    stopSpeech();
+    setSpeakingMessageId(null);
+  };
 
   const handleStartRename = () => {
     setEditTitleValue(title);
@@ -102,6 +162,8 @@ export function ChatWindow({
   };
 
   const handleNewChat = () => {
+    stopSpeech();
+    setSpeakingMessageId(null);
     if (conversationId) {
       router.push("/chat");
     } else {
@@ -146,16 +208,20 @@ export function ChatWindow({
     scrollToBottom();
   }, [messages, isLoading, error, errorType]);
 
-  const handleSend = () => {
+  const handleSend = (image?: ProcessedClientImage | null) => {
     const text = inputValue.trim();
-    if (!text || isLoading || !isOnline) return;
-    sendMessage(text);
+    if ((!text && !image) || isLoading || !isOnline) return;
+    stopSpeech();
+    setSpeakingMessageId(null);
+    sendMessage(text, image);
     setInputValue("");
   };
 
   // Immediate send when suggestion chip is clicked
   const handleChipSelect = (chipText: string) => {
     if (isLoading || !isOnline) return;
+    stopSpeech();
+    setSpeakingMessageId(null);
     sendMessage(chipText);
   };
 
@@ -274,20 +340,32 @@ export function ChatWindow({
               return null;
             }
 
-            // Render structured urgency result card for result responses
-            if (msg.role === "assistant" && (msg.type === "result" || msg.result)) {
+            // Render structured urgency result card for triage result responses
+            if (
+              msg.role === "assistant" &&
+              (msg.type === "result" || msg.result) &&
+              !msg.reportAction &&
+              msg.agent !== "report" &&
+              msg.result?.urgency
+            ) {
               return (
-                <UrgencyCard
-                  key={msg.id}
-                  result={msg.result!}
-                  sources={msg.sources || msg.result?.sources}
-                  conversationId={conversationId}
-                  onNewChat={resetChat}
-                />
+                <React.Fragment key={msg.id}>
+                  <UrgencyCard
+                    result={msg.result!}
+                    sources={msg.sources || msg.result?.sources}
+                    conversationId={conversationId}
+                    onNewChat={resetChat}
+                  />
+                  <CheckInPromptCard
+                    urgency={msg.result!.urgency}
+                    conversationId={conversationId}
+                    symptomText={messages.find((m) => m.role === "user")?.content}
+                  />
+                </React.Fragment>
               );
             }
 
-            // Normal user or assistant question bubble
+            // Normal user or assistant question / report bubble
             return (
               <MessageBubble
                 key={msg.id}
@@ -297,9 +375,17 @@ export function ChatWindow({
                 timestamp={msg.timestamp}
                 quickReplies={msg.quick_replies}
                 sources={msg.sources}
+                handled_by={msg.handled_by || msg.result?.handled_by}
+                agent={msg.agent || msg.result?.agent}
+                conversationId={conversationId}
+                image={msg.image}
+                reportAction={msg.reportAction}
                 onSelectChip={handleChipSelect}
                 isLatest={index === messages.length - 1}
                 disabled={isLoading || !isOnline}
+                onSpeak={(text) => handleSpeakMessage(msg.id, text)}
+                onStopSpeak={handleStopSpeak}
+                isSpeaking={speakingMessageId === msg.id && isSpeaking}
               />
             );
           })}
@@ -317,15 +403,37 @@ export function ChatWindow({
               >
                 <Shield className="h-4 w-4 text-white" />
               </div>
-              <div className="bg-surface border border-border text-text-main rounded-2xl rounded-tl-xs p-4 px-5 shadow-xs flex items-center gap-3">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none" />
+              <div className="bg-surface border border-border text-text-main rounded-2xl rounded-tl-xs p-4 px-5 shadow-xs flex flex-col gap-2.5">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none" />
+                  </div>
+                  <span className="text-caption sm:text-body text-text-muted font-medium">
+                    SafeSteps is reviewing your symptoms...
+                  </span>
                 </div>
-                <span className="text-caption sm:text-body text-text-muted font-medium">
-                  SafeSteps is reviewing your symptoms...
-                </span>
+
+                {/* Latency Budget Warning (> 8 seconds) with Cancel Action */}
+                {isTakingLong && (
+                  <div
+                    className="flex items-center justify-between gap-3 pt-2 border-t border-border/40 text-amber-900 text-xs sm:text-caption"
+                    role="alert"
+                  >
+                    <div className="flex items-center gap-1.5 text-amber-800">
+                      <Hourglass className="h-3.5 w-3.5 text-amber-600 animate-spin shrink-0" aria-hidden="true" />
+                      <span>This is taking longer than usual.</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={cancelRequest}
+                      className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -377,9 +485,23 @@ export function ChatWindow({
             onSend={handleSend}
             disabled={isLoading}
             isOffline={!isOnline}
+            onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
           />
         </div>
       </div>
+
+      {/* Speech & Audio Accessibility Settings Popover Modal (Stitch audio-settings-modal) */}
+      <AudioSettingsModal
+        isOpen={isAudioSettingsOpen}
+        onClose={() => setIsAudioSettingsOpen(false)}
+        autoVoiceReplies={autoVoiceReplies}
+        onToggleAutoVoiceReplies={setAutoVoiceReplies}
+        rate={rate}
+        onChangeRate={setRate}
+        selectedVoiceName={selectedVoice?.name}
+        missingLanguageVoice={missingLanguageVoice}
+        languageWarning={languageWarning}
+      />
     </div>
   );
 }

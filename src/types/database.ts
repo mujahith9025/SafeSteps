@@ -189,7 +189,10 @@ export type Database = {
           personalise: boolean | null
           preferred_language: string | null
           pregnant: boolean | null
+          role: "user" | "clinician" | "admin"
           sex: string | null
+          share_for_review: boolean | null
+          share_for_review_updated_at: string | null
           updated_at: string
           weight_kg: number | null
         }
@@ -207,7 +210,10 @@ export type Database = {
           personalise?: boolean | null
           preferred_language?: string | null
           pregnant?: boolean | null
+          role?: "user" | "clinician" | "admin"
           sex?: string | null
+          share_for_review?: boolean | null
+          share_for_review_updated_at?: string | null
           updated_at?: string
           weight_kg?: number | null
         }
@@ -225,9 +231,39 @@ export type Database = {
           personalise?: boolean | null
           preferred_language?: string | null
           pregnant?: boolean | null
+          role?: "user" | "clinician" | "admin"
           sex?: string | null
+          share_for_review?: boolean | null
+          share_for_review_updated_at?: string | null
           updated_at?: string
           weight_kg?: number | null
+        }
+        Relationships: []
+      }
+      role_changes: {
+        Row: {
+          changed_by: string | null
+          created_at: string
+          id: string
+          new_role: string
+          old_role: string
+          target_user: string
+        }
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_role: string
+          old_role: string
+          target_user: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          id?: string
+          new_role?: string
+          old_role?: string
+          target_user?: string
         }
         Relationships: []
       }

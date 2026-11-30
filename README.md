@@ -287,6 +287,67 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## 🐳 Running with Docker (Local Parity & Portability)
+
+While **Vercel remains the primary production host**, SafeSteps includes containerization for local developer parity, portable evaluation, and academic reporting.
+
+### Multi-Stage Standalone Container
+The container uses a 4-stage build running under an unprivileged system user (`nextjs:nodejs` UID/GID 1001) with standalone Next.js output and `.dockerignore` strictly excluding all `.env` files.
+
+### 1. Run with Docker Compose (Recommended)
+```bash
+# Build and run the containerized application
+docker compose up --build
+
+# Run detached in background
+docker compose up -d
+
+# View container logs
+docker compose logs -f
+
+# Verify container health probe
+curl http://localhost:3000/api/health
+
+# Stop and clean up containers
+docker compose down
+```
+
+### 2. Run with Docker CLI
+```bash
+# Build production Docker image
+docker build -t safesteps:latest .
+
+# Run with environment variables from .env.local
+docker run -d -p 3000:3000 --env-file .env.local --name safesteps-app safesteps:latest
+
+# Check container health status
+docker inspect --format='{{json .State.Health.Status}}' safesteps-app
+```
+
+---
+
+## 🔄 Continuous Integration & Deployment (CI/CD)
+
+SafeSteps enforces a rigorous GitHub Actions pipeline ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+1. **Automated Quality Checks (`ci` job)**:
+   - ESLint linting (`npm run lint`)
+   - TypeScript compilation (`npx tsc --noEmit`)
+   - Unit & integration tests via Vitest (602+ tests)
+   - Emergency safety tests (`npm run test:emergency` with 100% recall verification)
+   - Language translation key parity across English, Tamil, and Hindi (`npm run check-i18n`)
+   - Secret & API key leak scan (`npm run check-secrets`)
+   - Dependency vulnerability audit with allowlist (`npm run audit:check`)
+   - Next.js production standalone build (`npm run build`)
+2. **Evaluation Safety Gate (`eval-gate` job)**:
+   - Evaluates quality and safety regressions against the benchmark scenario suite (`npm run eval:gate -- --smoke`) whenever repository secrets are configured.
+3. **Automated Dependency Updates**:
+   - Dependabot updates npm dependencies and GitHub Actions weekly ([`.github/dependabot.yml`](.github/dependabot.yml)).
+4. **Branch Protection & Code Owners**:
+   - Changes to `src/safety/`, `src/prompts/`, `supabase/migrations/`, and `knowledge/` require mandatory review from `@mujahith9025` ([`.github/CODEOWNERS`](.github/CODEOWNERS)).
+   - See [DEPLOY-L3.md](DEPLOY-L3.md) for full branch protection configuration instructions.
+
+---
+
 ## ⚠️ Known Limitations
 
 1. **Informational & Triage Guidance Only**: SafeSteps assists in determining urgency level; it cannot confirm definitive diagnoses, order clinical lab tests, or substitute for direct physician examination.

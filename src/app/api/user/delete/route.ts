@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkDeleteRateLimit } from '@/lib/rateLimit'
+import { logAuditEntry } from '@/lib/audit'
+
+const deleteAccountSchema = z.object({
+  confirmation: z.string().refine((val) => val === 'DELETE', {
+    message: 'Confirmation failed. You must type DELETE exactly to proceed.',
+  }),
+}).strict()
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,11 +45,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 3. Validate confirmation keyword "DELETE"
+    // 3. Validate request payload & confirmation keyword "DELETE"
     const body = await req.json().catch(() => ({}))
-    if (!body || body.confirmation !== 'DELETE') {
+    const parsed = deleteAccountSchema.safeParse(body)
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Confirmation failed. You must type DELETE exactly to proceed.' },
+        { error: parsed.error.issues[0]?.message || 'Confirmation failed. You must type DELETE exactly to proceed.' },
         { status: 400 }
       )
     }
@@ -72,6 +81,13 @@ export async function POST(req: NextRequest) {
       const { error: deleteUserError } = await admin.auth.admin.deleteUser(userId)
       if (deleteUserError && !deleteUserError.message?.toLowerCase().includes('not found')) {
         console.error('[API /api/user/delete] Admin deleteUser warning:', deleteUserError)
+      } else {
+        await logAuditEntry({
+          action: 'account_deletion',
+          entity: 'account',
+          actorRole: 'user',
+          outcome: 'success',
+        })
       }
     } catch (adminErr) {
       // Idempotency: continue if user is already deleted or not found

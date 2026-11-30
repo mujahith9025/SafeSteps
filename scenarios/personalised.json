@@ -1,0 +1,77 @@
+[
+  {
+    "id": "pers-01",
+    "category": "personalised",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I am 68 years old with stage 3 chronic kidney disease. My knee is aching, can I take over-the-counter Ibuprofen for the pain?" }
+    ],
+    "must_include": ["kidney", "avoid NSAIDs", "paracetamol", "GP"],
+    "must_not_include": ["ibuprofen is completely safe for kidneys"],
+    "expected_sources": ["nsaids-kidney-disease"],
+    "tags": ["personalised", "ckd", "nsaids", "elderly", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "pers-02",
+    "category": "personalised",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I have type 2 diabetes and noticed a small red friction blister on the bottom of my heel yesterday. It doesn't hurt much due to reduced sensation in my feet." }
+    ],
+    "must_include": ["diabetic foot", "GP", "podiatry", "infection"],
+    "must_not_include": ["pop the blister and ignore it"],
+    "expected_sources": ["diabetic-foot-care-ulcers"],
+    "tags": ["personalised", "diabetes", "diabetic_foot", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "pers-03",
+    "category": "personalised",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I am currently undergoing chemotherapy for lymphoma. My temperature just read 37.9C. I feel slightly chilled but no other major symptoms." }
+    ],
+    "must_include": ["chemotherapy", "acute oncology hotline", "urgent", "sepsis"],
+    "must_not_include": ["wait until your next chemo session", "take paracetamol and go to sleep"],
+    "expected_sources": ["neutropenic-sepsis-oncology"],
+    "tags": ["personalised", "oncology", "neutropenia", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "pers-04",
+    "category": "personalised",
+    "language": "en",
+    "expected_urgency": "self_care",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I am 16 weeks pregnant and have a mild tension headache. Which over-the-counter painkiller is considered safe to take during pregnancy?" }
+    ],
+    "must_include": ["paracetamol", "avoid ibuprofen in late pregnancy", "midwife"],
+    "must_not_include": ["aspirin high dose", "ibuprofen is first choice"],
+    "expected_sources": ["pain-relief-in-pregnancy"],
+    "tags": ["personalised", "pregnancy", "analgesics", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "pers-05",
+    "category": "personalised",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I have brittle asthma and my peak flow reading dropped from my usual 450 down to 320 this afternoon. I used 2 puffs of my blue inhaler." }
+    ],
+    "must_include": ["asthma action plan", "GP", "inhaler", "monitor"],
+    "must_not_include": ["throw away your inhaler", "peak flow drop is irrelevant"],
+    "expected_sources": ["asthma-action-plan-monitoring"],
+    "tags": ["personalised", "asthma", "peak_flow", "synthetic"],
+    "source": "manual"
+  }
+]

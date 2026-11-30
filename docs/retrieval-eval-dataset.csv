@@ -1,0 +1,31 @@
+ID,Query,ExpectedTitle,Category
+RET-01,"What is considered a high fever in an adult and when should I seek medical help?","Adult Fever Triage and Care",Fever
+RET-02,"How should oral rehydration salts be mixed and taken for dehydration?","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-03,"What are the red flag warning signs for a severe sudden headache?","Headache Evaluation and Red Flags",Headache
+RET-04,"How to manage a mild dull tension headache across my forehead?","Headache Evaluation and Red Flags",Headache
+RET-05,"What are the signs of mild dehydration versus severe dehydration?","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-06,"When is a fever dangerous and requires emergency 112 attention?","Adult Fever Triage and Care",Fever
+RET-07,"How long can an adult safely manage a mild fever at home with fluids?","Adult Fever Triage and Care",Fever
+RET-08,"Can I give oral rehydration solution to someone who feels dizzy and dehydrated?","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-09,"What should I do if my headache comes with light sensitivity and nausea?","Headache Evaluation and Red Flags",Headache
+RET-10,"What fluids are best for mild dehydration if ORS sachets are unavailable?","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-11,"What core body temperature indicates a fever in adults in Celsius?","Adult Fever Triage and Care",Fever
+RET-12,"What are symptoms of a tension-type headache?","Headache Evaluation and Red Flags",Headache
+RET-13,"Is a thunderclap headache starting in seconds considered an emergency?","Headache Evaluation and Red Flags",Headache
+RET-14,"Signs of dehydration after sweating heavily in hot humid weather","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-15,"Persistent fever lasting more than 3 days with yellowish phlegm","Adult Fever Triage and Care",Fever
+RET-16,"Sudden worst headache of my life with neck stiffness","Headache Evaluation and Red Flags",Headache
+RET-17,"How much water or electrolyte solution should be consumed for dehydration?","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-18,"Home care steps for fever without any red flag symptoms","Adult Fever Triage and Care",Fever
+RET-19,"Bilateral band-like pressure around the head after working on computer","Headache Evaluation and Red Flags",Headache
+RET-20,"Dry mouth, dark concentrated urine, and lightheadedness when standing","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-21,"Fever with petechial rash that does not fade under glass pressure","Adult Fever Triage and Care",Fever
+RET-22,"How to relieve neck and head tension from posture fatigue","Headache Evaluation and Red Flags",Headache
+RET-23,"Vomiting and loose stools leading to weakness and thirst","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-24,"Temperature above 38.5 degrees with chills and body ache","Adult Fever Triage and Care",Fever
+RET-25,"Headache on one side with throbbing sensation","Headache Evaluation and Red Flags",Headache
+RET-26,"Rehydrating after long distance running or intense workout","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-27,"Adult fever with confusion, extreme drowsiness or difficulty breathing","Adult Fever Triage and Care",Fever
+RET-28,"Headache following minor bump to forehead with no loss of consciousness","Headache Evaluation and Red Flags",Headache
+RET-29,"Preventing dehydration during viral gastroenteritis illness","Mild Dehydration and Oral Rehydration Care",Dehydration
+RET-30,"Warning signs that an adult fever needs hospital evaluation","Adult Fever Triage and Care",Fever

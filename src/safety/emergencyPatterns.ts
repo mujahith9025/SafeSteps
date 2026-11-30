@@ -113,9 +113,10 @@ export const EMERGENCY_PATTERN_GROUPS: EmergencyPatternGroup[] = [
     patterns: [
       // English
       /\b(?:face\s+(?:is\s+)?drooping|facial\s+droop|drooping\s+face)\b/i,
-      /\bslurred\s+speech\b/i,
-      /\bsudden\s+weakness\s+(?:on\s+)?(?:one|1)\s+side\b/i,
-      /\bweakness\s+on\s+one\s+side\s+of\s+(?:my\s+)?(?:body|face)\b/i,
+      /\b(?:slurred\s+speech|speech\s+(?:is\s+)?slurred)\b/i,
+      /\bsudden\s+weakness\s+(?:on\s+)?(?:the\s+)?(?:one|1|right|left)\s+side\b/i,
+      /\bweakness\s+on\s+(?:the\s+)?(?:one|right|left)\s+side\s+of\s+(?:my\s+)?(?:body|face)\b/i,
+      /\b(?:right|left|one)\s+(?:arm|leg|side\s+of\s+(?:my\s+)?(?:face|body))\s+(?:is\s+)?(?:numb|weak|droop(?:ing)?|paralyzed|falling\s+limp)\b/i,
       /\bone\s+side\s+of\s+(?:my\s+)?(?:face|body)\s+(?:is\s+)?(?:numb|weak|droop(?:ing)?|paralyzed)\b/i,
       /\bsudden\s+loss\s+of\s+vision\b/i,
       /\bsudden\s+(?:blindness|vision\s+loss)\b/i,

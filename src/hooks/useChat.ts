@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { Message, ApiChatMessage } from "@/types/chat";
 import { sendMessageToApi, ChatApiError } from "@/lib/chatClient";
+import { ProcessedClientImage } from "@/lib/imageClient";
 
 /**
  * PRIVACY ARCHITECTURE NOTE (Level 1 Deliberate Design):
@@ -26,7 +27,7 @@ export const INITIAL_WELCOME_MESSAGE: Message = {
   ],
 };
 
-export type ChatErrorType = "error" | "rate_limit" | "offline" | null;
+export type ChatErrorType = "error" | "rate_limit" | "offline" | "cancelled" | null;
 
 export interface UseChatOptions {
   onEmergency?: (category?: string) => void;
@@ -50,12 +51,16 @@ export function useChat(options?: UseChatOptions) {
     options?.initialTitle || "New health assessment"
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isTakingLong, setIsTakingLong] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [errorType, setErrorType] = useState<ChatErrorType>(null);
   const [retryAfter, setRetryAfter] = useState<number | undefined>(undefined);
 
   // Store last sent user message content for retry support
   const lastUserTextRef = useRef<string | null>(null);
+  const lastUserImageRef = useRef<ProcessedClientImage | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const latencyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   /**
    * Helper to format time for messages
@@ -72,6 +77,11 @@ export function useChat(options?: UseChatOptions) {
    */
   const handleCatchError = (err: unknown) => {
     if (err instanceof ChatApiError) {
+      if (err.isAborted) {
+        setErrorType("cancelled");
+        setError("Consultation request was cancelled.");
+        return;
+      }
       if (err.isRateLimit) {
         setErrorType("rate_limit");
         setRetryAfter(err.retryAfter || 10);
@@ -93,18 +103,22 @@ export function useChat(options?: UseChatOptions) {
   };
 
   /**
-   * Send a message to the assistant
+   * Send a message to the assistant (supports optional multimodal photo)
    */
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, image?: ProcessedClientImage | null) => {
       const trimmed = text.trim();
-      // Block empty, oversized messages, or duplicate sends while loading
-      if (!trimmed || trimmed.length > 1000 || isLoading) {
+      // Block if neither text nor image, or oversized messages, or duplicate sends while loading
+      if ((!trimmed && !image) || trimmed.length > 1000 || isLoading) {
         return;
       }
 
+      // If user uploaded an image without text, supply standard descriptor
+      const effectiveText = trimmed || "Uploaded health photo for review";
+
       // Record last user message for retry capability
-      lastUserTextRef.current = trimmed;
+      lastUserTextRef.current = effectiveText;
+      lastUserImageRef.current = image || null;
       setError(null);
       setErrorType(null);
       setRetryAfter(undefined);
@@ -112,14 +126,36 @@ export function useChat(options?: UseChatOptions) {
       const userMessage: Message = {
         id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         role: "user",
-        content: trimmed,
+        content: effectiveText,
         timestamp: formatTime(),
+        image: image
+          ? {
+              dataUrl: image.dataUrl,
+              fileName: image.fileName,
+              fileSize: image.processedSizeBytes || image.originalSizeBytes,
+            }
+          : undefined,
       };
 
       // Immediately append user message to local state
       const updatedMessages = [...messages, userMessage];
       setMessages(updatedMessages);
       setIsLoading(true);
+
+      // Start 8-second latency budget timer & AbortController
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      if (latencyTimerRef.current) {
+        clearTimeout(latencyTimerRef.current);
+      }
+      setIsTakingLong(false);
+      latencyTimerRef.current = setTimeout(() => {
+        setIsTakingLong(true);
+      }, 8000);
 
       // Extract only role and content, capped at last 20 messages maximum
       const conversationPayload: ApiChatMessage[] = updatedMessages
@@ -133,7 +169,15 @@ export function useChat(options?: UseChatOptions) {
         const response = await sendMessageToApi(
           conversationPayload,
           conversationId,
-          options?.language
+          options?.language,
+          image
+            ? {
+                dataUrl: image.dataUrl,
+                fileName: image.fileName,
+                fileSize: image.processedSizeBytes || image.originalSizeBytes,
+              }
+            : null,
+          controller.signal
         );
 
         if (response.conversationId && response.conversationId !== conversationId) {
@@ -152,6 +196,14 @@ export function useChat(options?: UseChatOptions) {
           result: response.result,
           quick_replies: response.quick_replies,
           sources: response.sources || response.result?.sources,
+          handled_by: response.handled_by || response.result?.handled_by,
+          agent: response.agent || response.result?.agent,
+          is_low_confidence: response.is_low_confidence ?? response.result?.is_low_confidence,
+          flags: response.flags || response.result?.flags,
+          missing_information: response.missing_information,
+          reportAction: response.reportAction,
+          reportId: response.reportId,
+          reportUrl: response.reportUrl,
         };
 
         setMessages((prev) => [...prev, assistantMessage]);
@@ -163,11 +215,34 @@ export function useChat(options?: UseChatOptions) {
       } catch (err) {
         handleCatchError(err);
       } finally {
+        if (latencyTimerRef.current) {
+          clearTimeout(latencyTimerRef.current);
+          latencyTimerRef.current = null;
+        }
+        setIsTakingLong(false);
         setIsLoading(false);
       }
     },
     [messages, isLoading, conversationId, options]
   );
+
+  /**
+   * Cancel in-flight consultation turn
+   */
+  const cancelRequest = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    if (latencyTimerRef.current) {
+      clearTimeout(latencyTimerRef.current);
+      latencyTimerRef.current = null;
+    }
+    setIsTakingLong(false);
+    setIsLoading(false);
+    setErrorType("cancelled");
+    setError("Consultation request was cancelled.");
+  }, []);
 
   /**
    * Retry the last attempted user query
@@ -181,6 +256,20 @@ export function useChat(options?: UseChatOptions) {
     setRetryAfter(undefined);
     setIsLoading(true);
 
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    if (latencyTimerRef.current) {
+      clearTimeout(latencyTimerRef.current);
+    }
+    setIsTakingLong(false);
+    latencyTimerRef.current = setTimeout(() => {
+      setIsTakingLong(true);
+    }, 8000);
+
     // Extract current conversation payload
     const conversationPayload: ApiChatMessage[] = messages
       .slice(-20)
@@ -190,7 +279,21 @@ export function useChat(options?: UseChatOptions) {
       }));
 
     try {
-      const response = await sendMessageToApi(conversationPayload, conversationId);
+      const response = await sendMessageToApi(
+        conversationPayload,
+        conversationId,
+        options?.language,
+        lastUserImageRef.current
+          ? {
+              dataUrl: lastUserImageRef.current.dataUrl,
+              fileName: lastUserImageRef.current.fileName,
+              fileSize:
+                lastUserImageRef.current.processedSizeBytes ||
+                lastUserImageRef.current.originalSizeBytes,
+            }
+          : null,
+        controller.signal
+      );
 
       if (response.conversationId && response.conversationId !== conversationId) {
         setConversationId(response.conversationId);
@@ -208,6 +311,11 @@ export function useChat(options?: UseChatOptions) {
         result: response.result,
         quick_replies: response.quick_replies,
         sources: response.sources || response.result?.sources,
+        handled_by: response.handled_by || response.result?.handled_by,
+        agent: response.agent || response.result?.agent,
+        is_low_confidence: response.is_low_confidence ?? response.result?.is_low_confidence,
+        flags: response.flags || response.result?.flags,
+        missing_information: response.missing_information,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -218,6 +326,11 @@ export function useChat(options?: UseChatOptions) {
     } catch (err) {
       handleCatchError(err);
     } finally {
+      if (latencyTimerRef.current) {
+        clearTimeout(latencyTimerRef.current);
+        latencyTimerRef.current = null;
+      }
+      setIsTakingLong(false);
       setIsLoading(false);
     }
   }, [messages, isLoading, conversationId, options]);
@@ -226,6 +339,13 @@ export function useChat(options?: UseChatOptions) {
    * Reset conversation back to the initial welcome message
    */
   const resetChat = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    if (latencyTimerRef.current) {
+      clearTimeout(latencyTimerRef.current);
+    }
+    setIsTakingLong(false);
     setMessages([
       {
         ...INITIAL_WELCOME_MESSAGE,
@@ -254,6 +374,8 @@ export function useChat(options?: UseChatOptions) {
     setTitle,
     setConversationId,
     isLoading,
+    isTakingLong,
+    cancelRequest,
     error,
     errorType,
     retryAfter,

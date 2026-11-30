@@ -149,7 +149,8 @@ function validateExplanationWithGuardrails(payload: ReportExplanationResult): {
 export async function explainReport(
   values: ExplainerInputItem[],
   profileContext?: string | null,
-  language: string = "en"
+  language: string = "en",
+  overrideModelCall?: (prompt: string, systemInstruction?: string) => Promise<string>
 ): Promise<ReportExplanationResult> {
   if (!values || values.length === 0) {
     return buildSafeFallbackExplanations([]);
@@ -185,32 +186,40 @@ export async function explainReport(
 
     // Helper to call Gemini and parse JSON
     const executeCall = async (extraGuidance?: string): Promise<ReportExplanationResult | null> => {
-      const contents = [
-        {
-          role: "user" as const,
-          parts: [
-            {
-              text: `Explain these validated laboratory test results for the patient following all safety directives strictly. Return JSON only.\n\nDATA:\n${JSON.stringify(
-                inputPayload,
-                null,
-                2
-              )}${extraGuidance ? `\n\n${extraGuidance}` : ""}`,
-            },
-          ],
-        },
-      ];
+      let raw = "{}";
+      const promptText = `Explain these validated laboratory test results for the patient following all safety directives strictly. Return JSON only.\n\nDATA:\n${JSON.stringify(
+        inputPayload,
+        null,
+        2
+      )}${extraGuidance ? `\n\n${extraGuidance}` : ""}`;
 
-      const response = await client.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          temperature: 0.2, // Low temperature for factual consistency
-        },
-      });
+      if (overrideModelCall) {
+        raw = await overrideModelCall(promptText, systemInstruction);
+      } else {
+        const contents = [
+          {
+            role: "user" as const,
+            parts: [
+              {
+                text: promptText,
+              },
+            ],
+          },
+        ];
 
-      const raw = response.text || "{}";
+        const response = await client.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: "application/json",
+            temperature: 0.2, // Low temperature for factual consistency
+          },
+        });
+
+        raw = response.text || "{}";
+      }
+
       const parsed = JSON.parse(raw);
       const zodResult = reportExplanationResultSchema.safeParse(parsed);
       return zodResult.success ? zodResult.data : null;

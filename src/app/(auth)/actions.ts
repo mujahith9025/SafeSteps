@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getClientIp, checkAuthRateLimit } from '@/lib/rateLimit'
+import { logAuditEntry } from '@/lib/audit'
 import {
   signUpSchema,
   loginSchema,
@@ -26,7 +27,7 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
   // 1. IP Rate Limiting (5 attempts / minute)
   const headerList = await headers()
   const clientIp = getClientIp(headerList)
-  const rateLimit = checkAuthRateLimit(clientIp, 5, 60 * 1000)
+  const rateLimit = await checkAuthRateLimit(clientIp, 5, 60 * 1000)
 
   if (!rateLimit.allowed) {
     return {
@@ -116,7 +117,7 @@ export async function loginAction(
   // 1. IP Rate Limiting (5 attempts / minute)
   const headerList = await headers()
   const clientIp = getClientIp(headerList)
-  const rateLimit = checkAuthRateLimit(clientIp, 5, 60 * 1000)
+  const rateLimit = await checkAuthRateLimit(clientIp, 5, 60 * 1000)
 
   if (!rateLimit.allowed) {
     return {
@@ -148,12 +149,19 @@ export async function loginAction(
   try {
     const supabase = await createClient()
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
 
     if (error) {
+      await logAuditEntry({
+        action: 'failed_login',
+        entity: 'auth',
+        actorRole: 'anonymous',
+        outcome: 'failure',
+      })
+
       const msg = error.message.toLowerCase()
       if (msg.includes('fetch failed') || msg.includes('network') || msg.includes('connection')) {
         return {
@@ -168,6 +176,14 @@ export async function loginAction(
         error: 'Email or password is incorrect. Please double-check your credentials and try again.',
       }
     }
+
+    await logAuditEntry({
+      action: 'login',
+      entity: 'auth',
+      userId: authData.user?.id || null,
+      actorRole: 'user',
+      outcome: 'success',
+    })
 
     const safeTarget = sanitizeRedirectUrl(returnUrl)
     return {
@@ -270,7 +286,7 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
   try {
     const supabase = await createClient()
 
-    const { error } = await supabase.auth.updateUser({
+    const { data: updatedUser, error } = await supabase.auth.updateUser({
       password,
     })
 
@@ -287,6 +303,14 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
         error: error.message || 'Unable to update password. Please request a new reset link.',
       }
     }
+
+    await logAuditEntry({
+      action: 'password_change',
+      entity: 'auth',
+      userId: updatedUser.user?.id || null,
+      actorRole: 'user',
+      outcome: 'success',
+    })
 
     return {
       success: true,
@@ -306,7 +330,15 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
 export async function logoutAction(): Promise<void> {
   try {
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
     await supabase.auth.signOut()
+    await logAuditEntry({
+      action: 'logout',
+      entity: 'auth',
+      userId: user?.id || null,
+      actorRole: 'user',
+      outcome: 'success',
+    })
   } catch {
     // Session cleanup fallback
   }

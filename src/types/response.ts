@@ -22,6 +22,8 @@ export const questionResponseSchema = z.object({
   quick_replies: z.array(z.string()).optional(),
   options: z.array(z.string()).optional(),
   sources: z.array(sourceCitationSchema).optional(),
+  handled_by: z.string().optional(),
+  agent: z.string().optional(),
 });
 
 export const resultResponseSchema = z.object({
@@ -36,12 +38,16 @@ export const resultResponseSchema = z.object({
     .array(z.string().min(1))
     .min(1, "At least one warning sign is required."),
   sources: z.array(sourceCitationSchema).optional(),
+  handled_by: z.string().optional(),
+  agent: z.string().optional(),
 });
 
 export const emergencyResponseSchema = z.object({
   type: z.literal("emergency"),
   category: z.string().optional(),
   reason: z.string().min(1, "Emergency reason is required."),
+  handled_by: z.string().optional(),
+  agent: z.string().optional(),
 });
 
 export const assistantResponseSchema = z.discriminatedUnion("type", [

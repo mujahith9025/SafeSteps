@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { checkExportRateLimit } from '@/lib/rateLimit'
+import { logAuditEntry } from '@/lib/audit'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,6 +59,14 @@ export async function GET() {
       user_id: user.id,
       action: 'export_personal_data',
       entity: 'user_archive',
+    })
+
+    await logAuditEntry({
+      action: 'data_export',
+      entity: 'user_archive',
+      userId: user.id,
+      actorRole: 'user',
+      outcome: 'success',
     })
 
     // 5. Structure complete portable JSON archive

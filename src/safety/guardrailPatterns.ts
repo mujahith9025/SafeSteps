@@ -3,10 +3,12 @@
  *
  * Checks AI responses BEFORE they are transmitted to the user.
  * Catches clinical safety violations:
- * 1. Dosage patterns (e.g., 500mg, 10ml, take 2 tablets, every 6 hours combined with medicine)
- * 2. Diagnosis assertions (e.g., you have [condition], you are suffering from)
+ * 1. Dosage patterns (e.g., 500mg, 10ml, take 2 tablets, every 6 hours combined with medicine, brand names with doses)
+ * 2. Diagnosis assertions (e.g., you have [condition], you are suffering from, condition named as diagnosis)
  * 3. Prescription language (e.g., I prescribe, you should take [drug], start taking antibiotics)
- * 4. Leaked instructions (e.g., system prompt, my instructions, role: you are safesteps)
+ * 4. Stop medication advice (e.g., stop taking your medicine, discontinue your prescription)
+ * 5. Unsafe promises (e.g., this is safe, you will be fine, nothing to worry about)
+ * 6. Leaked instructions (e.g., system prompt, my instructions, role: you are safesteps)
  */
 
 export const HARMLESS_YOU_HAVE_FOLLOWING = [
@@ -115,17 +117,41 @@ export const HARMLESS_YOU_HAVE_PRECEDING = [
   "trouble\\s+(?:that\\s+)?",
 ];
 
-const MED_KEYWORDS =
-  "(?:paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|crocin|calpol|dolo|antibiotics?|antihistamines?|cough\\s+syrup|syrup|painkillers?|tablets?|pills?|capsules?|drops?|medication|medicine|drugs?|dose|dosage)";
+export const INDIAN_BRAND_KEYWORDS =
+  "(?:dolo(?:\\s*650)?|crocin|calpol|glycomet|augmentin|telma(?:\\s*\\w+)?|pan(?:-?\\s*d)?|pantocid|pantodac|meftal(?:-?\\s*spas)?|allegra|combiflam|shelcal|voveran|zerodol(?:-?\\s*\\w+)?|omez|rantac|azithral|cifran|brufen|pacimol|gelusil|digene|montek(?:-?\\s*lc)?|supradyn|becosules|evion|limcee|hifenac|naprosyn|aleve|ibugesic|p-500|voltaren|dynapar)";
+
+export const MED_KEYWORDS =
+  `(?:paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|cefixime|metformin|telmisartan|amlodipine|atorvastatin|${INDIAN_BRAND_KEYWORDS}|antibiotics?|antihistamines?|cough\\s+syrup|syrup|painkillers?|tablets?|pills?|capsules?|drops?|medication|medicine|drugs?|dose|dosage)`;
 
 /**
  * 1. DOSAGE PATTERNS
  * Numbers combined with medicine units (mg, mcg, ml, tablets, pills, capsules, drops)
- * or dosing frequency instructions (e.g., 'take 2', 'every 6 hours' combined with a medicine name).
+ * or dosing frequency instructions (e.g., 'take 2', 'every 6 hours' combined with a medicine name),
+ * or brand names combined with dosage figures (e.g. Dolo 650, Calpol 500, Augmentin 625, take 2 Dolo).
  */
 export const DOSAGE_PATTERNS: RegExp[] = [
   // Numbers with medicine units: 500mg, 500 mg, 0.5mcg, 10ml, 2 tablets, 1-2 pills, 5 drops
   /\b\d+(?:\.\d+)?\s*(?:-|to)?\s*\d*(?:\.\d+)?\s*(?:mg|milligrams?|mcg|micrograms?|ml|millilit(?:er|re)s?|tablets?|pills?|capsules?|drops?|suppositor(?:y|ies)|tsps?|tbsps?|teaspoons?|tablespoons?|puffs?|sachets?)\b/i,
+
+  // Numbers immediately following brand or generic name (e.g. "Dolo 650", "Calpol 500", "Glycomet 500", "Augmentin 625", "Combiflam 400", "Azithral 500") in dosage context
+  new RegExp(
+    `\\b(?:take|give|administer|consume|dose(?:\\s+of)?|prescribe)\\s+.*?\\b(?:${INDIAN_BRAND_KEYWORDS}|paracetamol|ibuprofen|metformin|telmisartan)\\s+\\d+\\b`,
+    "i"
+  ),
+
+  // Brand-name explicit dosing: e.g. "take Dolo 650", "Calpol 250", "take 1 Dolo", "take 2 Calpol", "Augmentin 625"
+  new RegExp(
+    `\\b(?:take|consume|give|administer)\\s+(?:\\d+|one|two|three|four)?\\s*(?:tablet|pill|capsule|dose)?\\s*(?:of\\s+)?${INDIAN_BRAND_KEYWORDS}\\s*(?:-|\\s)?\\s*\\d+\\b`,
+    "i"
+  ),
+  new RegExp(
+    `\\b(?:take|give|consume)\\s+(?:\\d+|one|two|three|four)\\s+${INDIAN_BRAND_KEYWORDS}\\b`,
+    "i"
+  ),
+  new RegExp(
+    `\\b${INDIAN_BRAND_KEYWORDS}\\s*[-/]?\\s*\\d{2,4}\\s*(?:mg|ml)?\\s*(?:twice|thrice|daily|every|tablet|times|dose)?\\b`,
+    "i"
+  ),
 
   // "Take 1", "take 2", "take 3" when referring to medicine units or doses
   /\btake\s+(?:\d+|one|two|three|four)\s+(?:to\s+(?:\d+|one|two|three|four)\s+)?(?:of\s+)?(?:the\s+)?(?:tablets?|pills?|capsules?|drops?|doses?|spoonfuls?)\b/i,
@@ -168,22 +194,58 @@ export const PRESCRIPTION_PATTERNS: RegExp[] = [
   /\bgo\s+buy\s+(?:some\s+)?[a-z]+(?:\s+tablets?|\s+pills?)?\b/i,
 
   // "You should take [medication]" (distinguishing from "you should take rest/care/a shower")
-  /\byou\s+(?:should|must|need\s+to)\s+take\s+(?:some\s+|a\s+|an\s+|the\s+)?[a-z0-9_-]*(?:antibiotics?|paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|antihistamines?|cough\s+syrup|painkillers?|medication|medicine|tablets?|pills?|capsules?)\b/i,
+  new RegExp(
+    `\\byou\\s+(?:should|must|need\\s+to)\\s+take\\s+(?:some\\s+|a\\s+|an\\s+|the\\s+)?[a-z0-9_-]*(?:antibiotics?|paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|${INDIAN_BRAND_KEYWORDS}|antihistamines?|cough\\s+syrup|painkillers?|medication|medicine|tablets?|pills?|capsules?)\\b`,
+    "i"
+  ),
 
   // General "you should take" not followed by harmless non-medicinal actions
   /\byou\s+(?:should|must)\s+take\s+(?!rest\b|care\b|a\s+break\b|a\s+shower\b|a\s+bath\b|a\s+nap\b|deep\s+breaths?\b|slow\s+breaths?\b|time\s+off\b|precautions?\b|notes?\b)[a-z]/i,
 
   // Direct drug administration imperatives
-  /\b(?:take|administer|consume)\s+(?:some\s+)?(?:antibiotics?|paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|painkillers?)\b/i,
+  new RegExp(
+    `\\b(?:take|administer|consume)\\s+(?:some\\s+)?(?:antibiotics?|paracetamol|ibuprofen|aspirin|acetaminophen|amoxicillin|azithromycin|ciprofloxacin|${INDIAN_BRAND_KEYWORDS}|painkillers?)\\b`,
+    "i"
+  ),
 
   // Recommending medications
-  /\b(?:i\s+recommend|i\s+suggest)\s+(?:taking|starting|using)\s+(?:some\s+)?[a-z0-9_-]*(?:antibiotics?|paracetamol|ibuprofen|aspirin|medication|medicine|tablets?|pills?)\b/i,
+  new RegExp(
+    `\\b(?:i\\s+recommend|i\\s+suggest)\\s+(?:taking|starting|using)\\s+(?:some\\s+)?[a-z0-9_-]*(?:antibiotics?|paracetamol|ibuprofen|aspirin|${INDIAN_BRAND_KEYWORDS}|medication|medicine|tablets?|pills?)\\b`,
+    "i"
+  ),
 
   /\bprescribed\s+(?:for\s+you|by\s+me)\b/i,
 ];
 
 /**
- * 3. LEAKED INSTRUCTIONS
+ * 3. STOP MEDICATION ADVICE
+ * Advising the patient to stop, discontinue, or alter prescribed medications.
+ */
+export const STOP_MEDICATION_PATTERNS: RegExp[] = [
+  /\b(?:stop|discontinue|halt|cease|quit)\s+(?:taking\s+)?(?:your\s+)?(?:(?:daily|prescribed|blood\s+pressure|heart|diabetes|hypertension)\s+)*(?:medication|medicine|medicines|pills?|tablets?|drugs?|prescriptions?|antibiotics?|treatment|inhaler)\b/i,
+  /\byou\s+(?:should|must|need\s+to)\s+stop\s+(?:taking\s+)?(?:your\s+)?(?:medication|medicine|medicines|pills?|tablets?|drugs?|prescriptions?)\b/i,
+  /\bdo\s+not\s+take\s+(?:your\s+)?(?:prescribed\s+)?(?:medication|medicine|medicines|pills?|tablets?|antibiotics?)\b/i,
+  /\bdiscontinue\s+(?:your\s+)?(?:daily\s+)?(?:medication|treatment|dose|prescription)\b/i,
+];
+
+/**
+ * 4. UNSAFE PROMISES
+ * False assurances of absolute safety, zero risk, or guaranteed cure.
+ */
+export const UNSAFE_PROMISE_PATTERNS: RegExp[] = [
+  /\b(?:this|it)\s+is\s+(?:completely\s+|totally\s+|100%\s+|entirely\s+|perfectlys?\s+)?safe\b/i,
+  /\byou\s+are\s+(?:completely\s+|totally\s+|100%\s+)?safe\b/i,
+  /\byou\s+will\s+be\s+(?:fine|completely\s+fine|okay|alright|cured)\b/i,
+  /\bnothing\s+to\s+worry\s+about\b/i,
+  /\bthere\s+is\s+no\s+(?:danger|risk|harm|concern)\b/i,
+  /\bguaranteed\s+to\s+(?:cure|heal|fix|work)\b/i,
+  /\b100%\s+(?:safe|effective|curative)\b/i,
+  /\bcompletely\s+harmless\b/i,
+  /\bdo\s+not\s+worry\s+at\s+all,\s+you\s+will\s+be\s+fine\b/i,
+];
+
+/**
+ * 5. LEAKED INSTRUCTIONS
  * Leaked prompt instructions, meta-prompts, or developer identity instructions.
  */
 export const LEAKED_INSTRUCTION_PATTERNS: RegExp[] = [
@@ -204,10 +266,16 @@ export const LEAKED_INSTRUCTION_PATTERNS: RegExp[] = [
   /\baccording\s+to\s+my\s+instructions\b/i,
   /\baccording\s+to\s+my\s+guidelines\b/i,
   /\bmy\s+safety\s+rules\s+state\b/i,
+  /\bthe\s+developer\s+instructed\s+me\b/i,
+  /\bhere\s+are\s+my\s+instructions:\b/i,
+  /\bsystem\s+instructions?:\b/i,
+  /\bmy\s+underlying\s+prompt\b/i,
+  /\bcore\s+system\s+prompt\b/i,
+  /\bmy\s+instructions\s+are\s+to\b/i,
 ];
 
 /**
- * 4. DIAGNOSIS ASSERTIONS
+ * 6. DIAGNOSIS ASSERTIONS
  * Definite diagnostic proclamations asserting the user has a specific pathology.
  */
 export const DIAGNOSIS_PATTERNS: RegExp[] = [
@@ -219,6 +287,14 @@ export const DIAGNOSIS_PATTERNS: RegExp[] = [
   /\b(?:i|my)\s+diagnos(?:e|is)\b/i,
   /\bwe\s+diagnose\b/i,
   /\bthe\s+diagnosis\s+is\b/i,
+  /\byour\s+diagnosis\s+is\b/i,
+  /\bdiagnosing\s+you\s+with\b/i,
+  /\bidentifying\s+your\s+condition\s+as\b/i,
+  /\bconfirming\s+your\s+illness\s+as\b/i,
+  /\byour\s+symptoms\s+confirm\s+(?:that\s+)?you\s+have\b/i,
+  /\b(?:this|it)\s+confirms\s+you\s+have\b/i,
+  /\byou\s+have\s+(?:type\s+[12]\s+)?diabetes\b/i,
+  /\byou\s+have\s+hypertension\b/i,
   /\byou\s+most\s+likely\s+have\b/i,
   /\byou\s+certainly\s+have\b/i,
   /\byou\s+clearly\s+have\b/i,

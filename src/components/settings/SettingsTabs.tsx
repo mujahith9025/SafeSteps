@@ -18,6 +18,8 @@ export interface SettingsTabsProps {
   }
   profile: {
     personalise?: boolean
+    share_for_review?: boolean | null
+    share_for_review_updated_at?: string | null
     preferred_language?: string
     consent_version?: string | null
     consent_accepted_at?: string | null
@@ -161,6 +163,7 @@ export function SettingsTabs({ user, profile }: SettingsTabsProps) {
           <SettingsPrivacySection
             userEmail={user.email || undefined}
             initialPersonalise={Boolean(profile?.personalise)}
+            initialShareForReview={Boolean(profile?.share_for_review)}
             profileContextSummary={{
               age: profile?.age,
               conditions: profile?.conditions,

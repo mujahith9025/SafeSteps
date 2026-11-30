@@ -10,7 +10,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { ChangePasswordModal } from './ChangePasswordModal'
-import { logoutAction } from '@/app/(app)/settings/actions'
+import { logoutAction, logoutAllDevicesAction } from '@/app/(app)/settings/actions'
 
 export interface SettingsAccountSectionProps {
   user: {
@@ -24,6 +24,7 @@ export interface SettingsAccountSectionProps {
 export function SettingsAccountSection({ user }: SettingsAccountSectionProps) {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [isLoggingOutAll, setIsLoggingOutAll] = useState(false)
 
   const displayName = user.fullName || user.email?.split('@')[0] || 'Patient Account'
   const email = user.email || 'No email registered'
@@ -47,6 +48,11 @@ export function SettingsAccountSection({ user }: SettingsAccountSectionProps) {
   const handleLogout = async () => {
     setIsLoggingOut(true)
     await logoutAction()
+  }
+
+  const handleLogoutAll = async () => {
+    setIsLoggingOutAll(true)
+    await logoutAllDevicesAction()
   }
 
   return (
@@ -153,6 +159,15 @@ export function SettingsAccountSection({ user }: SettingsAccountSectionProps) {
             >
               <LogOut className="w-4 h-4 text-slate-600" />
               <span>{isLoggingOut ? 'Signing out...' : 'Log out'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={isLoggingOutAll}
+              onClick={handleLogoutAll}
+              className="h-11 px-4 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            >
+              <LogOut className="w-4 h-4 text-red-600" />
+              <span>{isLoggingOutAll ? 'Signing out everywhere...' : 'Log out of all devices'}</span>
             </button>
           </div>
         </div>

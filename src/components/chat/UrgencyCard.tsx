@@ -25,7 +25,10 @@ import {
   Printer,
   Download,
   X,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { UrgencyResult, UrgencyLevel, SourceCitation } from "@/types/chat";
 import { UrgencyCardSources, SourcesDrawer } from "./SourcesPanel";
 
@@ -66,6 +69,8 @@ export function UrgencyCard({
   const [isCopied, setIsCopied] = useState(false);
   const [showBriefModal, setShowBriefModal] = useState(false);
   const [showSourcesPanel, setShowSourcesPanel] = useState(false);
+
+  const { isSpeaking, speakUrgencyCard, stop: stopSpeech } = useSpeechSynthesis();
 
   const activeSources = sources || result.sources || [];
 
@@ -226,18 +231,60 @@ export function UrgencyCard({
               <span className="uppercase tracking-wider">{config.label}</span>
             </div>
 
-            {isEmergency ? (
-              <span className="text-urgency-red text-caption font-semibold flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-urgency-red animate-ping motion-reduce:animate-none inline-block" />
-                <span>Urgent Clinical Action</span>
-              </span>
-            ) : (
-              <span className="text-text-muted text-caption flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
-                <span>Evaluated just now</span>
-              </span>
-            )}
+            <div className="flex items-center gap-2.5">
+              {isEmergency ? (
+                <span className="text-urgency-red text-caption font-semibold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-urgency-red animate-ping motion-reduce:animate-none inline-block" />
+                  <span>Urgent Clinical Action</span>
+                </span>
+              ) : (
+                <span className="text-text-muted text-caption flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
+                  <span>Evaluated just now</span>
+                </span>
+              )}
+
+              {/* Read Aloud Button for Clinical Assessment */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSpeaking) {
+                    stopSpeech();
+                  } else {
+                    speakUrgencyCard(result);
+                  }
+                }}
+                aria-label={isSpeaking ? "Stop reading clinical assessment" : "Read clinical assessment aloud"}
+                aria-pressed={isSpeaking}
+                title={isSpeaking ? "Stop reading aloud" : "Read assessment aloud"}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isSpeaking
+                    ? "bg-teal-700 text-white shadow-xs"
+                    : "bg-slate-100 hover:bg-slate-200 text-text-main border border-border/70"
+                }`}
+              >
+                {isSpeaking ? (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Stop reading</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+                    <span>Read aloud</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
+
+          {/* Low Confidence Uncertainty Notice */}
+          {(result.is_low_confidence || (result as any).flags?.some?.((f: string) => f.includes('low_confidence'))) && (
+            <div className="flex items-center gap-2 p-2.5 px-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 text-caption font-medium">
+              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+              <span>I&apos;m not fully sure. Please check with a doctor.</span>
+            </div>
+          )}
 
           {/* Headline */}
           <div>

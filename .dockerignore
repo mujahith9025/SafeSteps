@@ -1,0 +1,29 @@
+# Exclude version control and development metadata
+.git
+.gitignore
+.github
+.next
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# SECURITY MANDATE: Strictly exclude all environment and secret files
+.env
+.env*
+.env.local
+.env.development
+.env.test
+.env.production
+*.pem
+*.key
+
+# Exclude tests, documentation, and evaluation artifacts from container image
+tests
+docs
+coverage
+scenarios
+ml
+*.log
+.DS_Store
+Thumbs.db

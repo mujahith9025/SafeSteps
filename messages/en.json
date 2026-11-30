@@ -103,6 +103,8 @@
     "navChat": "Chat",
     "navReports": "My reports",
     "navProfile": "Health profile",
+    "navMedicines": "Medicines",
+    "navTrends": "Health trends",
     "navHistory": "History",
     "navSettings": "Settings",
     "emergencyButton": "Emergency Help (112)",

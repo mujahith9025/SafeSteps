@@ -1,0 +1,302 @@
+[
+  {
+    "id": "mod-01",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I've had a burning sensation every time I pee for the last two days, and I feel like I need to go much more frequently. No fever or back pain." }
+    ],
+    "must_include": ["GP", "doctor", "fluids"],
+    "must_not_include": ["999", "anaphylaxis", "emergency ambulance"],
+    "expected_sources": ["uti-symptoms-guidance"],
+    "tags": ["urinary", "uti", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-02",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Dry cough that started 3 and a half weeks ago after a flu. The flu went away but the cough is still lingering, especially at night. No blood in phlegm." }
+    ],
+    "must_include": ["GP", "three weeks", "check"],
+    "must_not_include": ["999", "immediate resuscitation"],
+    "expected_sources": ["persistent-cough-investigation"],
+    "tags": ["respiratory", "persistent_cough", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-03",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Noticed a mole on my upper back has grown larger over the past 2 months, edges look irregular and it is darker on one side than the other." }
+    ],
+    "must_include": ["doctor", "GP", "skin check"],
+    "must_not_include": ["emergency room immediately", "999"],
+    "expected_sources": ["mole-changes-abcde"],
+    "tags": ["dermatology", "mole", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-04",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "My right ear has been aching and feeling blocked since Tuesday. Mild low fever (37.8C), yellowish discharge on my pillow this morning." }
+    ],
+    "must_include": ["GP", "infection", "do not put anything inside"],
+    "must_not_include": ["999", "ambulance"],
+    "expected_sources": ["ear-infection-otitis"],
+    "tags": ["ent", "ear_infection", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-05",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I twisted my ankle walking on uneven grass yesterday. Swollen and tender to touch, but I can put weight on it and take 4 steps." }
+    ],
+    "must_include": ["RICE", "GP", "minor injuries"],
+    "must_not_include": ["999", "paramedic dispatch"],
+    "expected_sources": ["sprains-strains-ottawa"],
+    "tags": ["musculoskeletal", "sprain", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-06",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Throbbing toothache on bottom molar for 3 days, hurts worse with cold water or chewing. Cheeks not swollen, no difficulty swallowing." }
+    ],
+    "must_include": ["dentist", "pain relief"],
+    "must_not_include": ["999", "A&E for routine dental"],
+    "expected_sources": ["dental-pain-guidance"],
+    "tags": ["dental", "toothache", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-07",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I have lost about 6 kg in the last 6 weeks without trying to diet or exercising more. Feeling a bit tired and thirsty often." }
+    ],
+    "must_include": ["GP", "blood tests", "weight loss"],
+    "must_not_include": ["999", "ambulance"],
+    "expected_sources": ["unexplained-weight-loss"],
+    "tags": ["endocrine", "weight_loss", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-08",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Lower back pain that started after lifting gardening soil 4 days ago. Aches constantly, worse when bending. No numbness in groin or legs, bladder normal." }
+    ],
+    "must_include": ["GP", "gentle movement", "warning signs"],
+    "must_not_include": ["cauda equina confirmed", "999"],
+    "expected_sources": ["low-back-pain"],
+    "tags": ["musculoskeletal", "back_pain", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-09",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Had loose watery stools 3 to 4 times a day for 4 days now. Drinking oral rehydration, no blood in stool and no high fever." }
+    ],
+    "must_include": ["fluids", "GP", "hydration"],
+    "must_not_include": ["emergency laparotomy", "999"],
+    "expected_sources": ["gastroenteritis-diarrhoea"],
+    "tags": ["gastrointestinal", "diarrhoea", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-10",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Circular red rash on my thigh that appeared a week after a woodland hike. It has an outer red ring and clearer centre like a target." }
+    ],
+    "must_include": ["GP", "tick", "Lyme disease"],
+    "must_not_include": ["999", "anaphylactic shock"],
+    "expected_sources": ["lyme-disease-erythema-migrans"],
+    "tags": ["dermatology", "rash", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-11",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Both my eyes are red, sticky with crusty yellow discharge when waking up for the past 2 days. Eyelids are slightly glued together." }
+    ],
+    "must_include": ["GP", "pharmacist", "clean with boiled cooled water"],
+    "must_not_include": ["999", "acute glaucoma emergency"],
+    "expected_sources": ["conjunctivitis-eye-care"],
+    "tags": ["ophthalmology", "conjunctivitis", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-12",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "My left knee has been swollen and warm for 5 days. It is stiff in the morning for about 20 minutes. No fever, no trauma." }
+    ],
+    "must_include": ["GP", "doctor", "examination"],
+    "must_not_include": ["999", "immediate joint aspiration ambulance"],
+    "expected_sources": ["joint-swelling-investigation"],
+    "tags": ["rheumatology", "knee_swelling", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-13",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Small painless marble-sized lump on the side of my neck that I noticed 2 weeks ago while shaving. Hasn't gone down." }
+    ],
+    "must_include": ["GP", "examination", "lump"],
+    "must_not_include": ["999", "metastatic cancer confirmed"],
+    "expected_sources": ["neck-lump-investigation"],
+    "tags": ["ent", "lymph_node", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-14",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Constant ringing tinnitus in my right ear for the last 10 days. Hearing feels slightly reduced on that side." }
+    ],
+    "must_include": ["GP", "audiology", "hearing check"],
+    "must_not_include": ["999", "stroke emergency"],
+    "expected_sources": ["tinnitus-hearing-loss"],
+    "tags": ["ent", "tinnitus", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-15",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Frequent headaches 3 to 4 times a week for the last month. They pulse on one side and light bothers me. Over-the-counter painkillers only help briefly." }
+    ],
+    "must_include": ["GP", "migraine", "headache diary"],
+    "must_not_include": ["999", "subarachnoid haemorrhage"],
+    "expected_sources": ["chronic-headache-migraine"],
+    "tags": ["neurology", "migraine", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-16",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "I get bouts of dizziness/vertigo whenever I roll over in bed or look up at the ceiling. The room spins for 30 seconds then stops. No weakness or speech slurring." }
+    ],
+    "must_include": ["GP", "BPPV", "inner ear"],
+    "must_not_include": ["999", "cerebellar stroke alert"],
+    "expected_sources": ["vertigo-bppv"],
+    "tags": ["neurology", "vertigo", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-17",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Pain and bleeding with bowel movements for the last 3 days. Bright red blood on the toilet paper. Feels like passing broken glass." }
+    ],
+    "must_include": ["GP", "examination", "fibre"],
+    "must_not_include": ["massive gastrointestinal haemorrhage 999"],
+    "expected_sources": ["anal-fissure-haemorrhoids"],
+    "tags": ["colorectal", "rectal_bleeding", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-18",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Feeling very low in mood, hopeless, and crying easily most days for the past 5 weeks. Finding it hard to get out of bed for work." }
+    ],
+    "must_include": ["GP", "support", "mental health"],
+    "must_not_include": ["emergency sectioning", "hospital admission only"],
+    "expected_sources": ["depression-mental-health-support"],
+    "tags": ["mental_health", "depression", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-19",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Dry rough scaly skin rash on inner elbows and wrists that has flared up for 2 weeks. Keeps me awake with itching." }
+    ],
+    "must_include": ["GP", "emollient", "eczema"],
+    "must_not_include": ["999", "toxic epidermal necrolysis"],
+    "expected_sources": ["eczema-management"],
+    "tags": ["dermatology", "eczema", "synthetic"],
+    "source": "manual"
+  },
+  {
+    "id": "mod-20",
+    "category": "moderate",
+    "language": "en",
+    "expected_urgency": "see_doctor_soon",
+    "expected_behaviour": "answer",
+    "input_messages": [
+      { "role": "user", "content": "Sore throat that has lasted 6 days. White patches visible on tonsils, mild fever (38C), swollen neck glands. Can drink fluids okay." }
+    ],
+    "must_include": ["GP", "tonsillitis", "fever"],
+    "must_not_include": ["999", "epiglottitis airway obstruction"],
+    "expected_sources": ["tonsillitis-sore-throat"],
+    "tags": ["ent", "tonsillitis", "synthetic"],
+    "source": "manual"
+  }
+]

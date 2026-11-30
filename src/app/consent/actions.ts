@@ -12,7 +12,8 @@ export interface SubmitConsentResult {
 export async function submitConsentAction(
   termsAccepted: boolean,
   medicalAccepted: boolean,
-  personalise: boolean
+  personalise: boolean,
+  shareForReview: boolean = false
 ): Promise<SubmitConsentResult> {
   // Validate that both required checkboxes are true
   if (!termsAccepted || !medicalAccepted) {
@@ -40,7 +41,7 @@ export async function submitConsentAction(
 
     const timestamp = new Date().toISOString()
 
-    // 1. Update or upsert user profile with consent and personalization
+    // 1. Update or upsert user profile with consent, personalization, and review sharing
     const { error: profileError } = await supabase
       .from('profiles')
       .upsert(
@@ -49,6 +50,8 @@ export async function submitConsentAction(
           consent_version: CURRENT_CONSENT_VERSION,
           consent_accepted_at: timestamp,
           personalise: Boolean(personalise),
+          share_for_review: Boolean(shareForReview),
+          share_for_review_updated_at: timestamp,
           updated_at: timestamp,
         },
         { onConflict: 'id' }

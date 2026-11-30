@@ -25,6 +25,7 @@ export function ConsentClient() {
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [medicalAccepted, setMedicalAccepted] = useState(false)
   const [personalise, setPersonalise] = useState(false)
+  const [shareForReview, setShareForReview] = useState(false)
 
   const [showMobilePolicy, setShowMobilePolicy] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -40,7 +41,12 @@ export function ConsentClient() {
     setError(null)
 
     try {
-      const result = await submitConsentAction(termsAccepted, medicalAccepted, personalise)
+      const result = await submitConsentAction(
+        termsAccepted,
+        medicalAccepted,
+        personalise,
+        shareForReview
+      )
 
       if (!result.success) {
         setError(result.error || 'Failed to record consent. Please try again.')
@@ -296,6 +302,25 @@ export function ConsentClient() {
             <div className="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
               <span>
                 Allow SafeSteps to reference my saved health profile (allergies, health conditions) to personalize future consultations.
+              </span>
+            </div>
+            <span className="shrink-0 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
+              Optional
+            </span>
+          </label>
+
+          {/* Checkbox 4: Human Review Sharing (Optional) */}
+          <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50/60 cursor-pointer transition-colors select-none">
+            <input
+              type="checkbox"
+              id="consent-share-review"
+              checked={shareForReview}
+              onChange={(e) => setShareForReview(e.target.checked)}
+              className="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700 cursor-pointer"
+            />
+            <div className="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <span>
+                Allow SafeSteps to share anonymised copies of flagged conversations with a reviewer to help improve safety.
               </span>
             </div>
             <span className="shrink-0 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
